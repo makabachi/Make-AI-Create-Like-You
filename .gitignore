@@ -11,3 +11,5 @@ checkpoint-*/
 
 # Optional caches
 .cache/
+
+clusteringData/clusteringData.jsonl
