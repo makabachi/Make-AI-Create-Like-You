@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Stylio</title>
-    <link href="css/style.css" rel="stylesheet" />
+    <link href="/css/style.css" rel="stylesheet" />
     <!-- font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,29 +20,56 @@
         <li class="navigation-subtitle">Make AI Create Like You</li>
         <div class="navigation-bar-right">
           <li><a href="login.html">Logout</a></li>
-          <li><a href="">Home</a></li>
-          <li><a href="">About</a></li>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="profile.html">Profile</a></li>
         </div>
       </ul>
     </div>
 
     <div class="main-body">
       <form action="">
-        <label for="sampleData" class="txtarea-title"
-          >Samples of your writings</label
-        ><br />
-        <p class="txtarea-subtitle">
-          Upload files (.docx, .txt) or directly input in the textbox.
-        </p>
-        <input type="file" multiple /><br />
-        <textarea
-          name="sampleData"
-          id="sampleData"
-          rows="10"
-          cols="100"
-          class="txtarea"
-        ></textarea
-        ><br />
+        <p class="txtarea-title">Writing Style</p>
+        <br />
+        <div class="writingStyleRadio">
+          <label>
+            <input
+              type="radio"
+              name="writingStyleRadio"
+              id="radio-newProfile"
+              value="new"
+              checked
+            />
+            Upload files (.docx, .txt) or directly input in the textbox </label
+          ><br />
+          <label>
+            <input
+              type="radio"
+              name="writingStyleRadio"
+              id="radio-reuseProfile"
+              value="reuse"
+            />
+            Reuse saved writing styles
+          </label>
+        </div>
+
+        <div id="newProfile">
+          <input type="file" multiple /><br />
+          <textarea
+            name="sampleData"
+            id="sampleData"
+            rows="10"
+            cols="100"
+            class="txtarea"
+          ></textarea>
+        </div>
+
+        <div id="reuseProfile">
+          <p>Select the profile to use</p>
+          <!-- Display user's saved writing style profiles -->
+          <p>list user's saved writing styles here</p>
+        </div>
+
+        <br />
 
         <label for="prompt" class="txtarea-title">Prompt</label><br />
         <p class="txtarea-subtitle">
@@ -63,5 +90,7 @@
     <div class="footer">
       <p class="footer-text">Stylio</p>
     </div>
+
+    <script src="/js/app.js"></script>
   </body>
 </html>

@@ -4,28 +4,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Register Account</title>
+
+    <link href="/css/style.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
+    <div class="navigation-bar">
+      <ul>
+        <li class="navigation-title">Stylio</li>
+        <li class="navigation-subtitle">Make AI Create Like You</li>
+        <div class="navigation-bar-right">
+          <li><a href="login.html">Login</a></li>
+          <li><a href="index.html">Home</a></li>
+        </div>
+      </ul>
+    </div>
     <div class="container">
-      <h1>Stylio</h1>
-      <h2>Register Account</h2>
+      <h3>Register Account</h3>
 
       <div>
-        <form action="">
+        <form action="" class="auth-form">
           <input
             type="email"
             id="fusername"
             name="fusername"
             placeholder="Email"
+            class="input"
           /><br />
           <input
             type="password"
             id="fpassword"
             name="fpassword"
             placeholder="Password"
+            class="input"
           /><br />
-          <input type="submit" value="Submit" />
+          <input type="submit" value="Register" class="btn auth-btn" />
         </form>
+      </div>
+      <div class="footer">
+        <p class="footer-text">Stylio</p>
       </div>
     </div>
   </body>

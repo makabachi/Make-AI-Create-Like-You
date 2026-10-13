@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Login</title>
-
+    <link href="/css/style.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/auth.css" />
     <!-- font -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,33 +15,44 @@
     />
   </head>
   <body>
+    <div class="navigation-bar">
+      <ul>
+        <li class="navigation-title">Stylio</li>
+        <li class="navigation-subtitle">Make AI Create Like You</li>
+        <div class="navigation-bar-right">
+          <li><a href="login.html">Login</a></li>
+          <li><a href="index.html">Home</a></li>
+        </div>
+      </ul>
+    </div>
+
     <div class="container">
-      <h1>Stylio</h1>
-      <p>Welcome back to Stylio</p>
-      <h2>Login</h2>
+      <h3>Login</h3>
 
-      <div>
-        <form action="">
-          <input
-            type="email"
-            id="fusername"
-            name="fusername"
-            placeholder="Email"
-          /><br />
-          <input
-            type="password"
-            id="fpassword"
-            name="fpassword"
-            placeholder="Password"
-          /><br />
-          <input type="submit" value="Login" />
-        </form>
-      </div>
+      <form action="" class="auth-form">
+        <input
+          type="email"
+          id="fusername"
+          name="fusername"
+          placeholder="Email"
+          class="input"
+        /><br />
+        <input
+          type="password"
+          id="fpassword"
+          name="fpassword"
+          placeholder="Password"
+          class="input"
+        /><br />
+        <input type="submit" value="Login" class="btn auth-btn" />
+      </form>
 
-      <div>
-        <p>---- or ----</p>
-        <a href="register.html">Create Account</a>
-      </div>
+      <h6>---- or ----</h6>
+      <a href="register.html" class="register-link">Create Account</a>
+    </div>
+
+    <div class="footer">
+      <p class="footer-text">Stylio</p>
     </div>
   </body>
 </html>
