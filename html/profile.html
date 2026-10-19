@@ -19,7 +19,7 @@
         <li class="navigation-title">Stylio</li>
         <li class="navigation-subtitle">Make AI Create Like You</li>
         <div class="navigation-bar-right">
-          <li><a href="login.html">Logout</a></li>
+          <li><a href="#" id="logoutLink">Logout</a></li>
           <li><a href="index.html">Home</a></li>
           <li><a href="profile.html">Profile</a></li>
         </div>
@@ -84,46 +84,6 @@
     <div class="footer">
       <p class="footer-text">Stylio</p>
     </div>
-
-    <script>
-      // profile page
-
-      const editBtn = document.getElementById("editProfileListBtn");
-      const discardBtn = document.getElementById("discardBtn");
-      const saveBtn = document.getElementById("saveBtn");
-
-      function editingList(isEditing) {
-        document.querySelectorAll(".profileCheckbox").forEach((item) => {
-          item.style.display = isEditing ? "block" : "none";
-        });
-        discardBtn.style.display = isEditing ? "block" : "none";
-        saveBtn.style.display = isEditing ? "block" : "none";
-        editBtn.style.display = isEditing ? "none" : "block";
-      }
-
-      editBtn.addEventListener("click", () => {
-        editingList(true);
-      });
-
-      discardBtn.addEventListener("click", () => {
-        editingList(false);
-      });
-
-      editingList(false);
-
-      document.getElementById("deleteBtn").addEventListener("click", () => {
-        if (
-          confirm(
-            "Are you sure you want to delete your account?\n All data will not be able to recover.",
-          )
-        ) {
-          // logout
-          // delete
-          alert("Successfully deleted");
-        } else {
-          return;
-        }
-      });
-    </script>
+    <script src="/js/auth.js"></script>
   </body>
 </html>
