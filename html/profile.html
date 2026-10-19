@@ -25,18 +25,105 @@
         </div>
       </ul>
     </div>
+    <div class="container">
+      <div class="profile-container">
+        <fieldset class="savedProfileContainer">
+          <legend>Writing Profiles</legend>
 
-    <div class="main-body">
-      <fieldset class="savedProfileContainer">
-        <legend>My Writing Profiles</legend>
-        <p>profile 1</p>
-        <p>profile 2</p>
-        <p>...</p>
-      </fieldset>
+          <div class="fieldset-content">
+            <ul id="profileList">
+              <li class="profile-item">
+                <input
+                  type="checkbox"
+                  name="profileCheckbox"
+                  class="profileCheckbox"
+                />
+
+                <label for="profileList" class="profileListLabel"
+                  >Profile1</label
+                >
+              </li>
+              <li class="profile-item">
+                <input
+                  type="checkbox"
+                  name="profileCheckbox"
+                  class="profileCheckbox"
+                />
+                <label for="profileList" class="profileListLabel"
+                  >Profile1</label
+                >
+              </li>
+            </ul>
+
+            <button
+              class="btn editBtn"
+              id="editProfileListBtn"
+              style="margin-left: 15px"
+            >
+              Edit
+            </button>
+
+            <div class="btnContainer">
+              <button class="btn editBtn" id="discardBtn">
+                Discard Changes
+              </button>
+              <button class="btn editBtn" id="saveBtn">Save</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="userInfo-container">
+          <p class="txtarea-title">User Info</p>
+          <p style="margin: 12px 0px">Email: example@example.com</p>
+          <button class="btn editBtn" id="deleteBtn">Delete Account</button>
+          <p id="confirmDeleteAccount"></p>
+        </div>
+      </div>
     </div>
 
     <div class="footer">
       <p class="footer-text">Stylio</p>
     </div>
+
+    <script>
+      // profile page
+
+      const editBtn = document.getElementById("editProfileListBtn");
+      const discardBtn = document.getElementById("discardBtn");
+      const saveBtn = document.getElementById("saveBtn");
+
+      function editingList(isEditing) {
+        document.querySelectorAll(".profileCheckbox").forEach((item) => {
+          item.style.display = isEditing ? "block" : "none";
+        });
+        discardBtn.style.display = isEditing ? "block" : "none";
+        saveBtn.style.display = isEditing ? "block" : "none";
+        editBtn.style.display = isEditing ? "none" : "block";
+      }
+
+      editBtn.addEventListener("click", () => {
+        editingList(true);
+      });
+
+      discardBtn.addEventListener("click", () => {
+        editingList(false);
+      });
+
+      editingList(false);
+
+      document.getElementById("deleteBtn").addEventListener("click", () => {
+        if (
+          confirm(
+            "Are you sure you want to delete your account?\n All data will not be able to recover.",
+          )
+        ) {
+          // logout
+          // delete
+          alert("Successfully deleted");
+        } else {
+          return;
+        }
+      });
+    </script>
   </body>
 </html>

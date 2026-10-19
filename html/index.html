@@ -25,67 +25,82 @@
         </div>
       </ul>
     </div>
+    <main>
+      <div class="container">
+        <form action="">
+          <p class="txtarea-title">Writing Style</p>
+          <br />
+          <div class="writingStyleRadio">
+            <label>
+              <input
+                type="radio"
+                name="writingStyleRadio"
+                id="radio-newProfile"
+                value="new"
+                checked
+              />
+              Upload files (.docx, .txt) or directly input in the textbox </label
+            ><br />
+            <label id="radio-reuseProfileContainer">
+              <input
+                type="radio"
+                name="writingStyleRadio"
+                id="radio-reuseProfile"
+                value="reuse"
+              />
+              <span>Reuse saved writing styles</span>
+            </label>
+          </div>
 
-    <div class="main-body">
-      <form action="">
-        <p class="txtarea-title">Writing Style</p>
-        <br />
-        <div class="writingStyleRadio">
-          <label>
-            <input
-              type="radio"
-              name="writingStyleRadio"
-              id="radio-newProfile"
-              value="new"
-              checked
-            />
-            Upload files (.docx, .txt) or directly input in the textbox </label
-          ><br />
-          <label>
-            <input
-              type="radio"
-              name="writingStyleRadio"
-              id="radio-reuseProfile"
-              value="reuse"
-            />
-            Reuse saved writing styles
+          <div id="newProfile">
+            <input type="file" multiple /><br />
+            <textarea
+              name="sampleData"
+              id="sampleData"
+              rows="10"
+              cols="100"
+              class="txtarea"
+            ></textarea>
+          </div>
+
+          <div id="reuseProfile">
+            <p>Select the profile to use</p>
+            <!-- Display user's saved writing style profiles -->
+            <p>list user's saved writing styles here</p>
+          </div>
+
+          <label
+            for="prompt-checkbox"
+            id="prompt-checkboxContainer"
+            class="prompt-checkbox"
+          >
+            <input type="checkbox" id="prompt-checkbox" />
+
+            <span>Only analyze writing style</span>
           </label>
-        </div>
 
-        <div id="newProfile">
-          <input type="file" multiple /><br />
-          <textarea
-            name="sampleData"
-            id="sampleData"
-            rows="10"
-            cols="100"
-            class="txtarea"
-          ></textarea>
-        </div>
+          <br />
 
-        <div id="reuseProfile">
-          <p>Select the profile to use</p>
-          <!-- Display user's saved writing style profiles -->
-          <p>list user's saved writing styles here</p>
-        </div>
+          <div class="prompt-container">
+            <label for="prompt" class="txtarea-title">Prompt</label><br />
 
-        <br />
+            <p class="txtarea-subtitle">
+              Describe the content you want to generate.
+            </p>
 
-        <label for="prompt" class="txtarea-title">Prompt</label><br />
-        <p class="txtarea-subtitle">
-          Enter your prompt for genertating new content
-        </p>
-        <textarea
-          name="prompt"
-          id="prompt"
-          rows="5"
-          cols="100"
-          class="txtarea"
-        ></textarea
-        ><br />
-        <input type="submit" value="Submit" class="btn" />
-      </form>
-    </div>
+            <textarea
+              name="prompt"
+              id="prompt"
+              rows="5"
+              cols="100"
+              class="txtarea"
+            ></textarea>
+          </div>
+
+          <input type="submit" value="Submit" class="btn" />
+        </form>
+      </div>
+    </main>
 
     <div class="footer">
       <p class="footer-text">Stylio</p>

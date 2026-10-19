@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -26,31 +26,50 @@
         </div>
       </ul>
     </div>
-    <div class="container">
-      <h3>Register Account</h3>
 
-      <div>
+    <main>
+      <div class="container">
+        <p class="title">Register Account</p>
         <form action="" class="auth-form">
           <input
             type="email"
-            id="fusername"
-            name="fusername"
-            placeholder="Email"
-            class="input"
-          /><br />
+            id="femail"
+            name="femail"
+            placeholder="Email*"
+            required
+          />
           <input
             type="password"
-            id="fpassword"
+            id="fRegister-password"
             name="fpassword"
-            placeholder="Password"
-            class="input"
-          /><br />
+            placeholder="Password*"
+            required
+            minlength="8"
+            maxlength="20"
+          />
+          <input
+            type="password"
+            id="fRegister-confirmPassword"
+            name="fpassword"
+            placeholder="Confirm Password*"
+            required
+            minlength="8"
+            maxlength="20"
+          />
+
+          <p id="error"></p>
           <input type="submit" value="Register" class="btn auth-btn" />
         </form>
+          <a href="login.html">Back to Login</a>
+        
       </div>
+    </main>
+
       <div class="footer">
         <p class="footer-text">Stylio</p>
       </div>
     </div>
+
+    <script src="/js/auth.js"></script>
   </body>
 </html>

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -26,33 +26,39 @@
       </ul>
     </div>
 
-    <div class="container">
-      <h3>Login</h3>
+    <main>
+      <div class="container">
+        <p class="title">Login</p>
 
-      <form action="" class="auth-form">
-        <input
-          type="email"
-          id="fusername"
-          name="fusername"
-          placeholder="Email"
-          class="input"
-        /><br />
-        <input
-          type="password"
-          id="fpassword"
-          name="fpassword"
-          placeholder="Password"
-          class="input"
-        /><br />
-        <input type="submit" value="Login" class="btn auth-btn" />
-      </form>
+        <form action="" class="auth-form">
+          <input
+            type="email"
+            id="femail"
+            name="femail"
+            placeholder="Email*"
+            required
+          />
+          <input
+            type="password"
+            id="fpassword"
+            name="fpassword"
+            placeholder="Password*"
+            required
+            minlength="8"
+            maxlength="20"
+          /><br />
+          <input type="submit" value="Login" class="btn auth-btn" />
+        </form>
 
-      <h6>---- or ----</h6>
-      <a href="register.html" class="register-link">Create Account</a>
-    </div>
+        <a href="resetPassword.html">Forgot Password?</a>
+        <a href="register.html">Create Account</a>
+      </div>
+    </main>
 
     <div class="footer">
       <p class="footer-text">Stylio</p>
     </div>
+
+    <script src="/js/auth.js"></script>
   </body>
 </html>
