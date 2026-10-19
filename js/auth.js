@@ -80,6 +80,7 @@ if (logoutLink) {
     }
   });
 }
+
 email = document.getElementById("femail");
 password = document.getElementById("fpassword");
 
