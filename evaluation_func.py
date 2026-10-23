@@ -39,7 +39,7 @@ def stddev_sentence_length(sentences):
     return np.std(temp)
 
 
-with open("StopWords_Generic.txt", "r",encoding="utf-8") as file:
+with open("clusteringData/StopWords_Generic.txt", "r",encoding="utf-8") as file:
         stopWordsSet = set(w.lower() for w in file.read().split())
 def stop_words_ratio(sentences):
     wordsList = [word.lower() for word in nltk.word_tokenize(sentences)]
@@ -47,7 +47,7 @@ def stop_words_ratio(sentences):
     return count / len(wordsList)
 
 
-with open('functionWords.txt', "r", encoding="utf-8") as file:
+with open('clusteringData/functionWords.txt', "r", encoding="utf-8") as file:
     functionWordsSet = set(file.read().lower().split())
 def function_words_ratio(text):
     wordsList = nltk.word_tokenize(text)
@@ -214,13 +214,17 @@ class gmmEvaluator:
 
         # determining n_components
         bic = np.inf # smaller bic the better
-        for c in range(2, 10):
-            gmm = GaussianMixture(n_components=c, covariance_type=self.covariance_type, random_state=self.random_state, reg_covar=1e-5)
-            gmm.fit(X)
-            bic_temp = gmm.bic(X)
-            if bic > bic_temp:
-                bic = bic_temp
-                self.n_components = c
+        if (len(X) >= 2):
+            for c in range(2, len(X) + 1):
+                gmm = GaussianMixture(n_components=c, covariance_type=self.covariance_type, random_state=self.random_state, reg_covar=1e-5)
+                gmm.fit(X)
+                bic_temp = gmm.bic(X)
+                if bic > bic_temp:
+                    bic = bic_temp
+                    self.n_components = c
+        else:
+            self.n_components = 1
+            print("Provide more samples")
 
         self.gmm = GaussianMixture(n_components=self.n_components, covariance_type=self.covariance_type, random_state=self.random_state, reg_covar=1e-5)
         self.gmm.fit(X)
