@@ -1,0 +1,35 @@
+{% extends "layout.html" %} {% block title %}Stylio{% endblock %} {% block main
+%}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/auth.css') }}"
+/>
+<div class="container">
+  <p class="title">Login</p>
+
+  <form id="loginForm" class="auth-form">
+    <input
+      type="email"
+      id="femail"
+      name="femail"
+      placeholder="Email*"
+      required
+    />
+    <input
+      type="password"
+      id="fpassword"
+      name="fpassword"
+      placeholder="Password*"
+      required
+      minlength="8"
+      maxlength="20"
+    /><br />
+    <input type="submit" value="Login" class="btn auth-btn" />
+  </form>
+
+  <a href="{{ url_for('resetPassword_page') }}">Forgot Password?</a>
+  <a href="{{ url_for('register_page') }}">Create Account</a>
+</div>
+<script src="{{ url_for('static', filename='js/auth.js')}}"></script>
+
+{% endblock %}

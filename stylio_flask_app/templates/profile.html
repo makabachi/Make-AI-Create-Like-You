@@ -1,0 +1,54 @@
+{% extends "layout.html" %} {% block title %}Stylio{% endblock %} {% block main
+%}
+
+<div class="container">
+  <div class="profile-container">
+    <fieldset class="savedProfileContainer">
+      <legend>Writing Profiles</legend>
+
+      <div class="fieldset-content">
+        <ul id="profileList">
+          <li class="profile-item">
+            <input
+              type="checkbox"
+              name="profileCheckbox"
+              class="profileCheckbox"
+            />
+
+            <label for="profileList" class="profileListLabel">Profile1</label>
+          </li>
+          <li class="profile-item">
+            <input
+              type="checkbox"
+              name="profileCheckbox"
+              class="profileCheckbox"
+            />
+            <label for="profileList" class="profileListLabel">Profile1</label>
+          </li>
+        </ul>
+
+        <button
+          class="btn editBtn"
+          id="editProfileListBtn"
+          style="margin-left: 15px"
+        >
+          Edit
+        </button>
+
+        <div class="btnContainer">
+          <button class="btn editBtn" id="discardBtn">Discard Changes</button>
+          <button class="btn editBtn" id="saveBtn">Save</button>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="userInfo-container">
+      <p class="txtarea-title">User Info</p>
+      <p style="margin: 12px 0px">Email: example@example.com</p>
+      <button class="btn editBtn" id="deleteBtn">Delete Account</button>
+      <p id="confirmDeleteAccount"></p>
+    </div>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='js/auth.js')}}"></script>
+{% endblock %}

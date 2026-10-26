@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    {% block head %}
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}{% endblock %}</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
+      rel="stylesheet"
+    />
+    {% endblock %}
+  </head>
+  <body>
+    <div class="navigation-bar">
+      <ul>
+        <li class="navigation-title">Stylio</li>
+        <li class="navigation-subtitle">Make AI Create Like You</li>
+        <div class="navigation-bar-right">
+          <li>
+            <a href="{{ url_for('login_page') }}" id="logoutLink">Logout</a>
+          </li>
+          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('profile_page') }}">Profile</a></li>
+        </div>
+      </ul>
+    </div>
+
+    <main>{% block main %}{% endblock %}</main>
+
+    <div class="footer">
+      <p class="footer-text">Stylio</p>
+    </div>
+  </body>
+</html>
