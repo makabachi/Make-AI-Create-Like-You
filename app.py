@@ -1,5 +1,8 @@
 import os
 import sqlite3
+from dotenv import load_dotenv
+
+load_dotenv()
 
 from flask import Flask, request, jsonify, session, redirect, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash

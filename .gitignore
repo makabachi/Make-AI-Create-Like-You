@@ -6,10 +6,12 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Trained model / checkpoints
-qwen_lora/
+model/
 checkpoint-*/
 
 # Optional caches
 .cache/
 
 clusteringData/clusteringData.jsonl
+
+.env
