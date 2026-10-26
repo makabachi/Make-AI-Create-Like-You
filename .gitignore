@@ -12,6 +12,10 @@ checkpoint-*/
 # Optional caches
 .cache/
 
-clusteringData/clusteringData.jsonl
-
+# virtual environments
+venv/
+.venv/
+env/
 .env
+
+clusteringData/clusteringData.jsonl
