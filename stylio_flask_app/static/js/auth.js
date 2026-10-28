@@ -23,14 +23,21 @@ if (registerForm) {
   registerForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("fusername").value;
-    const password = document.getElementById("fpassword").value;
+    const email = document.getElementById("femail").value;
+    const password = document.getElementById("fRegister-password").value;
+
+    if (
+      password !== document.getElementById("fRegister-confirmPassword").value
+    ) {
+      alert("Passwords do not match!");
+      return;
+    }
 
     try {
       await sendAuthRequest("/api/register", email, password);
 
       alert("Registration successful! Please login.");
-      window.location.href = "/login.html";
+      window.location.href = "login";
     } catch (error) {
       alert(error.message);
     }
@@ -44,7 +51,7 @@ if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const email = document.getElementById("fusername").value;
+    const email = document.getElementById("femail").value;
     const password = document.getElementById("fpassword").value;
 
     try {
@@ -64,7 +71,7 @@ const logoutLink = document.getElementById("logoutLink");
 if (logoutLink) {
   logoutLink.addEventListener("click", async (event) => {
     event.preventDefault();
-
+    console.log("logged out pressed");
     try {
       const response = await fetch("/api/logout", {
         method: "POST",
@@ -74,12 +81,36 @@ if (logoutLink) {
         throw new Error("Logout failed");
       }
 
-      window.location.href = "/login.html";
+      window.location.href = "login";
+      alert("Logged out.");
     } catch (error) {
       alert(error.message);
     }
   });
 }
+
+// Delete Account
+const deleteAccBtn = document.getElementById("deleteAccBtn");
+deleteAccBtn.addEventListener("click", async () => {
+  confirmDel = confirm("Are you sure you would like to delete this account?");
+  if (!confirmDel) {
+    return;
+  } else {
+    try {
+      const response = await fetch("/delete", {
+        method: "POST",
+      });
+      if (!response.ok) {
+        throw new Error("Account deletion failed.\nPlease try again");
+      }
+
+      window.location.href = "/";
+      alert("Account deleted.");
+    } catch (error) {
+      alert(error.message);
+    }
+  }
+});
 
 email = document.getElementById("femail");
 password = document.getElementById("fpassword");
