@@ -44,11 +44,9 @@
 
     <div class="userInfo-container">
       <p class="txtarea-title">User Info</p>
-      <p style="margin: 12px 0px">Email: example@example.com</p>
-      <button class="btn editBtn" id="deleteBtn">Delete Account</button>
-      <p id="confirmDeleteAccount"></p>
+      <p style="margin: 12px 0px">Email: {{ current_user.email }}</p>
+      <button class="btn editBtn" id="deleteAccBtn">Delete Account</button>
     </div>
   </div>
 </div>
-<script src="{{ url_for('static', filename='js/auth.js')}}"></script>
 {% endblock %}
