@@ -162,20 +162,6 @@ def logout():
 @app.route("/api/me")
 @login_required
 def get_current_user():
-    # user_id = session.get("user_id")
-
-    # if user_id is None:
-    #     return jsonify({"authenticated": False}), 401
-
-    # with get_db() as conn:
-    #     user = conn.execute(
-    #         "SELECT id, email FROM users WHERE id = ?",
-    #         (user_id,)
-    #     ).fetchone()
-
-    # if user is None:
-    #     session.clear()
-    #     return jsonify({"authenticated": False}), 401
     if not current_user.is_authenticated:
         return jsonify({"authenticated": False}), 401
 
