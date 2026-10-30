@@ -2,7 +2,7 @@
 %}
 
 <div class="container">
-  <form action="">
+  <form action="" id="homePageForm">
     <p class="txtarea-title">Writing Style Analysis</p>
     <br />
     <div class="writingStyleRadio">
@@ -42,7 +42,9 @@
           <div id="filesList">
             <!-- display uploaded files -->
           </div>
-          <button type="button" id="removeFilesBtn">Remove all files</button>
+          <button type="button" id="removeFilesBtn" class="transparentBtn">
+            Remove all files
+          </button>
         </div>
       </div>
 
@@ -90,7 +92,7 @@
 
       {% else %}
       <a
-        href="{{ url_for('login_page') }}"
+        href="{{ url_for('main.login_page') }}"
         style="font-size: 0.9rem; margin-left: 5px"
         >Login to access your saved writing styles!</a
       >
@@ -127,5 +129,6 @@
     <input type="submit" value="Submit" class="btn" id="submitBtn" />
   </form>
 </div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 
 {% endblock %}

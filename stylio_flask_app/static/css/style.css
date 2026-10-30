@@ -45,17 +45,10 @@
 /* main body (index.html) */
 main {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 10rem);
-  padding: 20px 10px 5rem 10px;
-}
-
-.container {
-  display: flex;
-  color: #494949;
   flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
+  padding: 3rem 10px 5rem 10px;
 }
 
 .btn {
@@ -66,6 +59,7 @@ main {
   text-decoration: none;
   font-size: 0.8rem;
   border-color: transparent;
+  border-width: 1px;
 }
 
 .btn:hover {
@@ -85,13 +79,12 @@ main {
   width: max-content;
 }
 
-#fileListContainer button,
+.transparentBtn,
 .file-container label {
   background-color: transparent;
   border-width: 0.5px;
   border-style: solid;
   padding: 0.2em 10px;
-  margin-top: 1.5em;
   border-color: lightgrey;
   color: #38505c;
   font-size: smaller;
@@ -101,6 +94,10 @@ main {
 .file-container label:hover {
   cursor: pointer;
   background-color: lightgrey;
+}
+
+#removeFilesBtn {
+  margin-top: 10px;
 }
 
 textarea {
@@ -148,7 +145,7 @@ textarea {
 }
 
 .textarea_btn:hover,
-#fileListContainer button:hover {
+.transparentBtn:hover {
   cursor: pointer;
   background-color: #d7dde6;
 }
@@ -187,10 +184,6 @@ input[type="checkbox"] {
 
 /* profile.html */
 
-.container {
-  display: flex;
-  justify-content: center;
-}
 .profile-container {
   display: flex;
   flex-direction: column;
@@ -222,7 +215,7 @@ input[type="checkbox"] {
   list-style-type: none;
 }
 
-.savedProfileContainer .editbtn {
+.savedProfileContainer .profile-editbtn {
   margin-left: 20px;
   margin-top: 5px;
 }
@@ -238,13 +231,27 @@ input[type="checkbox"] {
   display: none;
 }
 
-.editBtn {
-  padding: 0.3rem 1rem;
-  font-size: 0.7rem;
-  background-color: transparent;
+#profile-editBtn {
   color: #5c7e8f;
   border-color: #5c7e8f;
-  font-weight: 500;
+  font: smaller;
+}
+
+#profile-editBtn:hover {
+  color: white;
+  background-color: #5c7e8f9f;
+}
+
+#profile-deleteBtn {
+  color: red;
+  border-color: red;
+  display: none;
+  font: smaller;
+}
+
+#profile-deleteBtn:hover {
+  color: white;
+  background-color: rgba(255, 0, 0, 0.568);
 }
 
 .btnContainer {

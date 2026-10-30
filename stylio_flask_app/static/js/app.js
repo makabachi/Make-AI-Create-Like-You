@@ -13,9 +13,11 @@ profileRadio.forEach((radio) => {
     document.getElementById("prompt-checkboxContainer").style.display = isNew
       ? "block"
       : "none";
-    document.querySelector('input[name="profile"]').forEach((profileRadio) => {
-      profileRadio.required = !isNew;
-    });
+    document
+      .querySelectorAll('input[name="profile"]')
+      .forEach((profileRadio) => {
+        profileRadio.required = !isNew;
+      });
   });
 });
 
@@ -121,14 +123,18 @@ function textarea_delbtn(index) {
   }
 }
 
-// submit buttton validation
-const formSubmitBtn = document.getElementById("submitBtn");
-if (formSubmitBtn) {
-  formSubmitBtn.addEventListener("click", (event) => {
+const homePageForm = document.getElementById("homePageForm");
+if (homePageForm) {
+  homePageForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
     const selectedRadio = document.querySelector(
       'input[name="writingStyleRadio"]:checked',
     );
 
+    let data = new FormData();
+
+    // validate form inputs and construct data
     if (selectedRadio && selectedRadio.value === "new") {
       const hasFiles = fileInputs.files && fileInputs.files.length > 0;
 
@@ -139,13 +145,59 @@ if (formSubmitBtn) {
       textareas.forEach((sample) => {
         if (sample.value.trim() !== "") {
           isempty = false;
+          data.append("sample", sample.value.trim());
         }
       });
 
       if (!hasFiles && isempty) {
         event.preventDefault();
         alert("Upload at least one file or enter samples in the box.");
+        return;
       }
+
+      if (hasFiles) {
+        for (const file of fileInputs.files) {
+          data.append("sample", file);
+        }
+      }
+    } else if (selectedRadio && selectedRadio.value === "reuse") {
+      const reuse = document.querySelector('input[name="profile"]').value;
+      if (reuse) {
+        data.append("reuse", reuse);
+      }
+    }
+
+    // determine endpoint based on prompt checkbox is checked (analyze only or + generate)
+    const prompt = document.getElementById("prompt");
+    let url_for = "/api/analyze";
+    if (promptCheckbox.checked && prompt && prompt.value.trim() !== "") {
+      data.append("prompt", prompt.value.trim());
+      url_for = "/api/generate";
+    }
+
+    // send request
+    try {
+      const response = await fetch(url_for, {
+        method: "POST",
+        body: data,
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error("Request failed");
+      }
+
+      console.log("response: ", result["message"]);
+
+      alert(
+        "Your analysis has been requested.\nThis can take couple minutes to complete.",
+      );
+
+      window.location.reload();
+    } catch (error) {
+      alert(error.message);
+      console.log(error);
     }
   });
 }
