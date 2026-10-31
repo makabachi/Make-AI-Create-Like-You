@@ -1,46 +1,10 @@
-import os
 import sqlite3
-
-from flask import Flask, request, jsonify, session, redirect, send_from_directory, render_template
-from flask_login import LoginManager, UserMixin, login_required, logout_user, login_user, current_user
+from flask import Blueprint, request, jsonify, render_template
+from flask_login import UserMixin, login_required, logout_user, login_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from dotenv import load_dotenv
+from db import get_db
 
-load_dotenv()
-
-app = Flask(__name__, template_folder="templates", static_folder="static")
-
-# Generate a secret once and store it in an environment variable.
-app.secret_key = os.getenv("FLASK_SECRET_KEY")
-
-app.config.update(
-    SESSION_COOKIE_HTTPONLY=True,
-    SESSION_COOKIE_SAMESITE="Lax",
-)
-
-DB_PATH = os.path.join(app.root_path, "database.db")
-
-login_manager = LoginManager()
-login_manager.init_app(app)
-
-
-# Database connection
-def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
-# Create a users table if it doesn't already exist
-def init_db():
-    with get_db() as conn:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL
-            )
-        """)
+main = Blueprint("main", __name__)
 
 class User(UserMixin):
     def __init__(self, user_id, email, password_hash):
@@ -68,36 +32,31 @@ class User(UserMixin):
 
         return User(user_id=user['id'], email=user['email'], password_hash=user['password_hash'])
 
-
-@login_manager.user_loader
-def load_user(user_id):
-    return User.get_byid(user_id)
-
 # Serve HTML pages
-@app.route("/")
+@main.route("/")
 def home():
     return render_template("index.html")
 
-@app.route("/login")
+@main.route("/login")
 def login_page():
     return render_template("login.html")
 
-@app.route("/resetPassword")
+@main.route("/resetPassword")
 def resetPassword_page():
     return render_template("resetPassword.html")
 
-@app.route("/register")
+@main.route("/register")
 def register_page():
     return render_template("register.html")
 
-@app.route("/profile")
+@main.route("/profile")
 @login_required
 def profile_page():
     return render_template("profile.html")
 
 
 # Register a new account
-@app.route("/api/register", methods=["POST"])
+@main.route("/api/register", methods=["POST"])
 def register():
     data = request.get_json(silent=True) or {}
 
@@ -129,7 +88,7 @@ def register():
 
 
 # Login
-@app.route("/api/login", methods=["POST"])
+@main.route("/api/login", methods=["POST"])
 def login():
     data = request.get_json(silent=True) or {}
 
@@ -151,7 +110,7 @@ def login():
     return jsonify({"message": "Login successful"}), 200
 
 # Logout
-@app.route("/api/logout", methods=["POST"])
+@main.route("/api/logout", methods=["POST"])
 @login_required
 def logout():
     logout_user()
@@ -159,23 +118,9 @@ def logout():
 
 
 # Check logged-in user
-@app.route("/api/me")
+@main.route("/api/me")
 @login_required
 def get_current_user():
-    # user_id = session.get("user_id")
-
-    # if user_id is None:
-    #     return jsonify({"authenticated": False}), 401
-
-    # with get_db() as conn:
-    #     user = conn.execute(
-    #         "SELECT id, email FROM users WHERE id = ?",
-    #         (user_id,)
-    #     ).fetchone()
-
-    # if user is None:
-    #     session.clear()
-    #     return jsonify({"authenticated": False}), 401
     if not current_user.is_authenticated:
         return jsonify({"authenticated": False}), 401
 
@@ -187,7 +132,7 @@ def get_current_user():
 
 
 # Delete Account
-@app.route("/delete", methods=["POST"])
+@main.route("/delete", methods=["POST"])
 @login_required
 def delete_account():
     user = current_user
@@ -202,6 +147,11 @@ def delete_account():
     return jsonify({"message": "Account deleted"})
 
 
-if __name__ == "__main__":
-    init_db()
-    app.run(debug=True)
+# home page form
+@main.route("/api/analyze", methods=["POST"])
+def analyze():
+    return jsonify({"message" : "implement analyze() function"})
+
+@main.route("/api/generate", methods=["POST"])
+def generate():
+    return jsonify({"message" : "implement generate() funtion"})

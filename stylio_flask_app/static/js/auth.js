@@ -91,26 +91,28 @@ if (logoutLink) {
 
 // Delete Account
 const deleteAccBtn = document.getElementById("deleteAccBtn");
-deleteAccBtn.addEventListener("click", async () => {
-  confirmDel = confirm("Are you sure you would like to delete this account?");
-  if (!confirmDel) {
-    return;
-  } else {
-    try {
-      const response = await fetch("/delete", {
-        method: "POST",
-      });
-      if (!response.ok) {
-        throw new Error("Account deletion failed.\nPlease try again");
-      }
+if (deleteAccBtn) {
+  deleteAccBtn.addEventListener("click", async (event) => {
+    confirmDel = confirm("Are you sure you would like to delete this account?");
+    if (!confirmDel) {
+      return;
+    } else {
+      try {
+        const response = await fetch("/delete", {
+          method: "POST",
+        });
+        if (!response.ok) {
+          throw new Error("Account deletion failed.\nPlease try again");
+        }
 
-      window.location.href = "/";
-      alert("Account deleted.");
-    } catch (error) {
-      alert(error.message);
+        window.location.href = "/";
+        alert("Account deleted.");
+      } catch (error) {
+        alert(error.message);
+      }
     }
-  }
-});
+  });
+}
 
 email = document.getElementById("femail");
 password = document.getElementById("fpassword");
@@ -149,10 +151,14 @@ function confirmPassword() {
     error.innerHTML = "";
   }
 }
+if (registerPassword) {
+  registerPassword.addEventListener("input", () => {
+    confirmPassword();
+  });
+}
 
-registerPassword.addEventListener("input", () => {
-  confirmPassword();
-});
-registerConfirmPassword.addEventListener("input", () => {
-  confirmPassword();
-});
+if (registerConfirmPassword) {
+  registerConfirmPassword.addEventListener("input", () => {
+    confirmPassword();
+  });
+}

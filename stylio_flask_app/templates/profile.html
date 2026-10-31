@@ -7,6 +7,7 @@
       <legend>Writing Profiles</legend>
 
       <div class="fieldset-content">
+        <!-- replace with user's saved writing style profiles -->
         <ul id="profileList">
           <li class="profile-item">
             <input
@@ -27,17 +28,11 @@
           </li>
         </ul>
 
-        <button
-          class="btn editBtn"
-          id="editProfileListBtn"
-          style="margin-left: 15px"
-        >
-          Edit
-        </button>
-
         <div class="btnContainer">
-          <button class="btn editBtn" id="discardBtn">Discard Changes</button>
-          <button class="btn editBtn" id="saveBtn">Save</button>
+          <button class="transparentBtn" id="profile-editBtn">Edit</button>
+          <button type="button" class="transparentBtn" id="profile-deleteBtn">
+            Delete
+          </button>
         </div>
       </div>
     </fieldset>
@@ -49,4 +44,5 @@
     </div>
   </div>
 </div>
+<script src="{{ url_for('static', filename='js/profile_page.js') }}"></script>
 {% endblock %}

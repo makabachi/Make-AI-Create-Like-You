@@ -28,13 +28,13 @@
             {% if current_user.is_authenticated %}
             <a style="cursor: pointer" id="logoutLink">Logout</a>
             {% else %}
-            <a href="{{ url_for('login_page') }}" id="loginLink">Login</a>
+            <a href="{{ url_for('main.login_page') }}" id="loginLink">Login</a>
             {% endif %}
           </li>
-          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('main.home') }}">Home</a></li>
 
           {% if current_user.is_authenticated %}
-          <li><a href="{{ url_for('profile_page') }}">Profile</a></li>
+          <li><a href="{{ url_for('main.profile_page') }}">Profile</a></li>
           {% endif %}
         </div>
       </ul>
