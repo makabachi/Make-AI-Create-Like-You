@@ -2,8 +2,8 @@
 %}
 
 <div class="container">
-  <form action="">
-    <p class="txtarea-title">Writing Style</p>
+  <form action="" id="homePageForm">
+    <p class="txtarea-title">Writing Style Analysis</p>
     <br />
     <div class="writingStyleRadio">
       <label>
@@ -26,22 +26,77 @@
         <span>Reuse saved writing styles</span>
       </label>
     </div>
+    <br />
 
     <div id="newProfile">
-      <input type="file" multiple /><br />
-      <textarea
-        name="sampleData"
-        id="sampleData"
-        rows="10"
-        cols="100"
-        class="txtarea"
-      ></textarea>
+      <div class="file-container">
+        <label for="uploadFiles">Select Files</label>
+        <input
+          id="uploadFiles"
+          type="file"
+          multiple
+          accept=".doc,.docx,.xml,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,.pages"
+          style="opacity: 0"
+        />
+        <div id="fileListContainer">
+          <div id="filesList">
+            <!-- display uploaded files -->
+          </div>
+          <button type="button" id="removeFilesBtn" class="transparentBtn">
+            Remove all files
+          </button>
+        </div>
+      </div>
+
+      <div class="textarea-container">
+        <div id="textboxes">
+          <div class="textarea-innerContainer">
+            <textarea
+              name="sampleData1"
+              id="sampleData1"
+              rows="5"
+              cols="100"
+              class="txtarea"
+            ></textarea>
+          </div>
+          <!-- add textareas dynamically -->
+        </div>
+        <button
+          type="button"
+          id="textarea_plusBtn"
+          class="textarea_btn"
+          style="color: rgb(0, 194, 0)"
+        >
+          +
+        </button>
+      </div>
     </div>
 
     <div id="reuseProfile">
-      <p>Select the profile to use</p>
-      Display user's saved writing style profiles
-      <p>list user's saved writing styles here</p>
+      {% if current_user.is_authenticated %}
+
+      <div class="writingStyleRadio">
+        <label>
+          <input type="radio" name="profile" id="" value="" checked />
+          profile 1</label
+        ><br />
+        <label>
+          <input type="radio" name="profile" id="" value="" />
+          profile 2 </label
+        ><br />
+        <label>
+          <input type="radio" name="profile" id="" value="" />
+          profile 3
+        </label>
+      </div>
+
+      {% else %}
+      <a
+        href="{{ url_for('main.login_page') }}"
+        style="font-size: 0.9rem; margin-left: 5px"
+        >Login to access your saved writing styles!</a
+      >
+      {% endif %}
     </div>
 
     <label
@@ -67,123 +122,13 @@
         rows="5"
         cols="100"
         class="txtarea"
+        required
       ></textarea>
     </div>
 
-    <input type="submit" value="Submit" class="btn" />
+    <input type="submit" value="Submit" class="btn" id="submitBtn" />
   </form>
-  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 
 {% endblock %}
-<!-- <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stylio</title>
-    <link href="/css/style.css" rel="stylesheet" />
-    font
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div class="navigation-bar">
-      <ul>
-        <li class="navigation-title">Stylio</li>
-        <li class="navigation-subtitle">Make AI Create Like You</li>
-        <div class="navigation-bar-right">
-          <li><a href="#" id="logoutLink">Logout</a></li>
-          <li><a href="index.html">Home</a></li>
-          <li><a href="profile.html">Profile</a></li>
-        </div>
-      </ul>
-    </div>
-    <main>
-      <div class="container">
-        <form action="">
-          <p class="txtarea-title">Writing Style</p>
-          <br />
-          <div class="writingStyleRadio">
-            <label>
-              <input
-                type="radio"
-                name="writingStyleRadio"
-                id="radio-newProfile"
-                value="new"
-                checked
-              />
-              Upload files (.docx, .txt) or directly input in the textbox </label
-            ><br />
-            <label id="radio-reuseProfileContainer">
-              <input
-                type="radio"
-                name="writingStyleRadio"
-                id="radio-reuseProfile"
-                value="reuse"
-              />
-              <span>Reuse saved writing styles</span>
-            </label>
-          </div>
-
-          <div id="newProfile">
-            <input type="file" multiple /><br />
-            <textarea
-              name="sampleData"
-              id="sampleData"
-              rows="10"
-              cols="100"
-              class="txtarea"
-            ></textarea>
-          </div>
-
-          <div id="reuseProfile">
-            <p>Select the profile to use</p>
-            Display user's saved writing style profiles
-            <p>list user's saved writing styles here</p>
-          </div>
-
-          <label
-            for="prompt-checkbox"
-            id="prompt-checkboxContainer"
-            class="prompt-checkbox"
-          >
-            <input type="checkbox" id="prompt-checkbox" />
-
-            <span>Only analyze writing style</span>
-          </label>
-
-          <br />
-
-          <div class="prompt-container">
-            <label for="prompt" class="txtarea-title">Prompt</label><br />
-
-            <p class="txtarea-subtitle">
-              Describe the content you want to generate.
-            </p>
-
-            <textarea
-              name="prompt"
-              id="prompt"
-              rows="5"
-              cols="100"
-              class="txtarea"
-            ></textarea>
-          </div>
-
-          <input type="submit" value="Submit" class="btn" />
-        </form>
-      </div>
-    </main>
-
-    <div class="footer">
-      <p class="footer-text">Stylio</p>
-    </div>
-
-    <script src="/js/auth.js"></script>
-  </body>
-</html> -->
