@@ -3,6 +3,11 @@ from flask import Blueprint, request, jsonify, render_template
 from flask_login import UserMixin, login_required, logout_user, login_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db
+from pathlib import Path
+from pathlib import Path
+from uuid import uuid4
+import subprocess
+import sys
 
 main = Blueprint("main", __name__)
 
@@ -150,7 +155,58 @@ def delete_account():
 # home page form
 @main.route("/api/analyze", methods=["POST"])
 def analyze():
-    return jsonify({"message" : "implement analyze() function"})
+
+    files = request.files.getlist("sample")
+
+    job_id = uuid4().hex
+    job_dir = Path("uploads") / job_id
+    job_dir.mkdir(parents=True, exist_ok=True)
+
+    saved_files = []
+
+    for file in files:
+
+        if not file.filename:
+            continue
+
+        extension = Path(file.filename).suffix.lower()
+
+        if extension not in {".txt", ".docx"}:
+            return jsonify({"error": "Unsupported file"}), 400
+
+        # Unique filename prevents overwriting
+        filename = f"{uuid4().hex}{extension}"
+        filepath = job_dir / filename
+
+        file.save(filepath)
+
+        saved_files.append(str(filepath))
+
+
+    # Start training in a separate process
+    log_path = job_dir / "training.log"
+
+    with open(log_path, "w", encoding="utf-8") as log:
+        PYTHON_PATH = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
+
+        subprocess.Popen(
+            [
+                PYTHON_PATH,
+                "training_worker.py",
+                job_id
+            ],
+            cwd=Path(__file__).resolve().parent,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True
+        )
+
+    return jsonify({
+        "message": "Training started",
+        "job_id": job_id,
+        "file_count": len(saved_files)
+    }), 202
+
 
 @main.route("/api/generate", methods=["POST"])
 def generate():

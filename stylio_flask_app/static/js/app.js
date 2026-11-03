@@ -170,7 +170,7 @@ if (homePageForm) {
     // determine endpoint based on prompt checkbox is checked (analyze only or + generate)
     const prompt = document.getElementById("prompt");
     let url_for = "/api/analyze";
-    if (promptCheckbox.checked && prompt && prompt.value.trim() !== "") {
+    if (!promptCheckbox.checked) {
       data.append("prompt", prompt.value.trim());
       url_for = "/api/generate";
     }
