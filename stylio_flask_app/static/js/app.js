@@ -21,6 +21,25 @@ profileRadio.forEach((radio) => {
   });
 });
 
+async function createWritingProfile(name) {
+  const response = await fetch("/api/profiles", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name: name })
+  });
+
+  if (!response.ok) {
+    const error = await response.json();
+    throw new Error(error.error || "Failed to create profile");
+  }
+
+  const result = await response.json();
+
+  return result.profile_id;
+}
+
 // Prompt checkbox
 const promptCheckbox = document.getElementById("prompt-checkbox");
 const promptContainer = document.querySelector(".prompt-container");
@@ -160,10 +179,20 @@ if (homePageForm) {
           data.append("sample", file);
         }
       }
+      // new writing profile
+      const profileName = document.getElementById("profileName").value.trim();
+
+      if (!profileName) {
+        alert("Please enter a writing style name");
+        return;
+      }
+
+      const profileId = await createWritingProfile(profileName);
+      data.append("profile_id", profileId);
     } else if (selectedRadio && selectedRadio.value === "reuse") {
-      const reuse = document.querySelector('input[name="profile"]').value;
+      const reuse = document.querySelector('input[name="profile"]:checked')?.value;
       if (reuse) {
-        data.append("reuse", reuse);
+        data.append("profile_id", reuse);
       }
     }
 

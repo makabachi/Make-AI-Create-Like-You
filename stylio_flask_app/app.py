@@ -1,13 +1,11 @@
 import sqlite3
-from flask import Blueprint, request, jsonify, render_template
+from flask import Blueprint, request, jsonify, render_template, current_app
 from flask_login import UserMixin, login_required, logout_user, login_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db
 from pathlib import Path
-from pathlib import Path
 from uuid import uuid4
 import subprocess
-import sys
 
 main = Blueprint("main", __name__)
 
@@ -58,6 +56,32 @@ def register_page():
 @login_required
 def profile_page():
     return render_template("profile.html")
+
+@main.route("/api/profiles", methods=["POST"])
+@login_required
+def create_profile():
+    data = request.get_json(silent=True) or {}
+    name = str(data.get("name") or "").strip()
+
+    if not name:
+        return jsonify({"error": "Profile name required"}), 400
+
+    with get_db() as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO writing_profiles (user_id, name)
+            VALUES (?, ?)
+            """,
+            (current_user.id, name)
+        )
+
+        profile_id = cursor.lastrowid
+
+    return jsonify({
+        "profile_id": profile_id,
+        "name": name
+    }), 201
+
 
 
 # Register a new account
@@ -154,8 +178,37 @@ def delete_account():
 
 # home page form
 @main.route("/api/analyze", methods=["POST"])
+@login_required
 def analyze():
+    #db
+    try:
+        profile_id = int(request.form.get("profile_id"))
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Profile ID required"
+        }), 400
 
+    with get_db() as conn:
+        profile = conn.execute(
+            """
+            SELECT id, status
+            FROM writing_profiles
+            WHERE id = ? AND user_id = ?
+            """,
+            (profile_id, current_user.id)
+        ).fetchone()
+
+    if profile is None:
+        return jsonify({
+            "error": "Profile not found"
+        }), 404
+
+    if profile["status"] == "training":
+        return jsonify({
+            "error": "This profile is already training"
+        }), 409
+
+    # upload files
     files = request.files.getlist("sample")
 
     job_id = uuid4().hex
@@ -182,28 +235,84 @@ def analyze():
 
         saved_files.append(str(filepath))
 
+    if not saved_files:
+        return jsonify({"error": "No text provided"}), 400
+    
+    # mark as training
+    with get_db() as conn:
+
+        cursor = conn.execute(
+            """
+            UPDATE writing_profiles
+            SET job_id = ?,
+                base_model = ?,
+                status = 'training',
+                adapter_path = NULL
+            WHERE id = ?
+              AND user_id = ?
+              AND status != 'training'
+            """,
+            (
+                job_id,
+                "mistralai/Mistral-7B-Instruct-v0.2",
+                profile_id,
+                current_user.id
+            )
+        )
+
+        if cursor.rowcount != 1:
+            return jsonify({
+                "error": "Training already started"
+            }), 409
+
 
     # Start training in a separate process
+    python_path = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
+
+    base_dir = Path(__file__).resolve().parent
+
+    db_path = str(
+        Path(current_app.config["DB_PATH"]).resolve()
+    )
+
     log_path = job_dir / "training.log"
 
-    with open(log_path, "w", encoding="utf-8") as log:
-        PYTHON_PATH = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
+    try:
+        with open(log_path, "w", encoding="utf-8") as log:
+            subprocess.Popen(
+                [
+                    python_path,
+                    str(base_dir / "training_worker.py"),
+                    job_id,
+                    db_path,
+                    str(profile_id)
+                ],
+                cwd=base_dir,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                start_new_session=True
+            )
 
-        subprocess.Popen(
-            [
-                PYTHON_PATH,
-                "training_worker.py",
-                job_id
-            ],
-            cwd=Path(__file__).resolve().parent,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-            start_new_session=True
-        )
+    except OSError:
+        # If training cannot start, update database
+        with get_db() as conn:
+            conn.execute(
+                """
+                UPDATE writing_profiles
+                SET status = 'failed'
+                WHERE id = ? AND job_id = ?
+                """,
+                (profile_id, job_id)
+            )
+
+        return jsonify({
+            "error": "Failed to start training"
+        }), 500
 
     return jsonify({
         "message": "Training started",
         "job_id": job_id,
+        "profile_id": profile_id,
         "file_count": len(saved_files)
     }), 202
 

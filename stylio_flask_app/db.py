@@ -5,6 +5,7 @@ from flask import current_app
 def get_db():
     conn = sqlite3.connect(current_app.config['DB_PATH'])
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
@@ -20,3 +21,21 @@ def init_db():
         """)
 
 # schema definition and other table creation logic ↓
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS writing_profiles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                name TEXT NOT NULL,
+
+                job_id TEXT UNIQUE,
+                adapter_path TEXT,
+                base_model TEXT,
+                status TEXT NOT NULL DEFAULT 'not_trained',
+
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+                    ON DELETE CASCADE
+            )
+        """)
