@@ -6,8 +6,8 @@ conn = sqlite3.connect(DB_PATH)
 conn.row_factory = sqlite3.Row
 
 profiles = conn.execute("""
-    SELECT id, user_id, name, job_id, status, adapter_path
-    FROM writing_profiles
+    SELECT *
+    FROM generated
 """).fetchall()
 
 for profile in profiles:

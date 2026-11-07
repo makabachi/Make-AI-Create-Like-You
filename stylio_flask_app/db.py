@@ -30,8 +30,8 @@ def init_db():
                 job_id TEXT UNIQUE,
                 adapter_path TEXT,
                 base_model TEXT,
-                status TEXT NOT NULL DEFAULT 'not_trained',
-
+                status TEXT NOT NULL DEFAULT 'not_trained'
+                    CHECK (status IN ('not_trained', 'training', 'ready', 'failed')),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
                 FOREIGN KEY (user_id)
@@ -39,3 +39,29 @@ def init_db():
                     ON DELETE CASCADE
             )
         """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS generated (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                writingProfile_id INTEGER NOT NULL,
+
+                prompt TEXT NOT NULL,
+                generated TEXT,
+                status TEXT NOT NULL DEFAULT 'processing'
+                    CHECK (status IN ('processing', 'ready', 'failed')),
+
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                FOREIGN KEY (user_id)
+                    REFERENCES users(id)
+                    ON DELETE CASCADE,
+
+                FOREIGN KEY (writingProfile_id)
+                    REFERENCES writing_profiles(id)
+                    ON DELETE CASCADE
+            )
+        """)
+
+        conn.commit()
+

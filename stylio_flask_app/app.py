@@ -316,7 +316,87 @@ def analyze():
         "file_count": len(saved_files)
     }), 202
 
-
 @main.route("/api/generate", methods=["POST"])
+@login_required
 def generate():
-    return jsonify({"message" : "implement generate() funtion"})
+    prompt = request.form.get("prompt", "").strip()
+
+    try:
+        profile_id = int(request.form.get("profile_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Profile ID required"}), 400
+
+
+    if not prompt:
+        return jsonify({"error": "Prompt required"}), 400
+
+    # Find the saved writing profile
+    with get_db() as conn:
+        profile = conn.execute("""
+            SELECT id, adapter_path, base_model, status
+            FROM writing_profiles
+            WHERE id = ? AND user_id = ?
+        """, (profile_id, current_user.id)).fetchone()
+
+        if profile is None:
+            return jsonify({"error": "Profile not found"}), 404
+
+        if (
+            profile["status"] != "ready"
+            or not profile["adapter_path"]
+            or not profile["base_model"]
+        ):
+            return jsonify({
+                "error": "Profile is not ready for generation"
+            }), 409
+
+        # Create generation record
+        cursor = conn.execute("""
+            INSERT INTO generated
+                (user_id, writingProfile_id, prompt, status)
+            VALUES (?, ?, ?, 'processing')
+        """, (current_user.id, profile_id, prompt))
+
+        generated_id = cursor.lastrowid
+
+    # Start generation in another Python process
+    python_path = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
+    base_dir = Path(__file__).resolve().parent
+    db_path = str(Path(current_app.config["DB_PATH"]).resolve())
+
+    log_dir = base_dir / "generation_logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    log_path = log_dir / f"{generated_id}.log"
+
+    try:
+        with open(log_path, "w", encoding="utf-8") as log:
+            subprocess.Popen(
+                [
+                    python_path,
+                    str(base_dir / "generate.py"),
+                    str(generated_id),
+                    db_path
+                ],
+                cwd=base_dir,
+                stdout=log,
+                stderr=subprocess.STDOUT
+            )
+
+    except OSError:
+        with get_db() as conn:
+            conn.execute("""
+                UPDATE generated
+                SET status = 'failed'
+                WHERE id = ?
+            """, (generated_id,))
+
+        return jsonify({
+            "error": "Failed to start generation"
+        }), 500
+
+    return jsonify({
+        "message": "Generation started",
+        "generated_id": generated_id,
+        "status": "processing"
+    }), 202

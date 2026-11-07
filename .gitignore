@@ -30,3 +30,5 @@ stylio_flask_app/database.db
 
 uploads/
 trained_adapters/
+generated_texts/
+generation_logs/
