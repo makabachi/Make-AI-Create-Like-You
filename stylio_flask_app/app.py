@@ -6,39 +6,18 @@ from db import get_db
 from pathlib import Path
 from uuid import uuid4
 import subprocess
+from models import User, WritingProfile, Generated
 
 main = Blueprint("main", __name__)
-
-class User(UserMixin):
-    def __init__(self, user_id, email, password_hash):
-        self.id = user_id
-        self.email = email
-        self.password_hash = password_hash
-
-    def get_byid(user_id):
-        with get_db() as conn:
-            user = conn.execute(
-                "SELECT * FROM users WHERE id = ?",
-                (user_id,)
-            ).fetchone()
-        if user is None: return None
-
-        return User(user_id=user['id'], email=user['email'], password_hash=user['password_hash'])
-
-    def get_byemail(email):
-        with get_db() as conn:
-                user = conn.execute(
-                    "SELECT * FROM users WHERE email = ?",
-                    (email,)
-                ).fetchone()
-        if user is None: return None
-
-        return User(user_id=user['id'], email=user['email'], password_hash=user['password_hash'])
 
 # Serve HTML pages
 @main.route("/")
 def home():
-    return render_template("index.html")
+    if current_user.is_authenticated:
+        profiles = WritingProfile.get_forDashboard(current_user.id)
+        return render_template("index.html", profiles=profiles)
+    else:
+        return render_template("index.html")
 
 @main.route("/login")
 def login_page():
@@ -55,7 +34,9 @@ def register_page():
 @main.route("/profile")
 @login_required
 def profile_page():
-    return render_template("profile.html")
+    profiles = WritingProfile.get_forDashboard(current_user.id)
+    generatedList = Generated.get_forDashboard(current_user.id)
+    return render_template("profile.html", profiles=profiles, generated=generatedList)
 
 @main.route("/api/profiles", methods=["POST"])
 @login_required
@@ -142,8 +123,11 @@ def login():
 @main.route("/api/logout", methods=["POST"])
 @login_required
 def logout():
-    logout_user()
-    return jsonify({"message": "Logged out"})
+    try:
+        logout_user()
+        return jsonify({"message": "Logged out"}), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to log out","details": str(e)}), 500
 
 
 # Check logged-in user
@@ -159,21 +143,28 @@ def get_current_user():
         "email": current_user.email
     })
 
-
 # Delete Account
-@main.route("/delete", methods=["POST"])
+@main.route("/api/delete", methods=["POST"])
 @login_required
 def delete_account():
-    user = current_user
-    if user is None: return None
+    try:
+        user = current_user
+        if user is None: return None
 
-    with get_db() as conn:
-        conn.execute("DELETE FROM users WHERE id = ? AND email = ? ",
-                (user.id, user.email,))
+        # FIX!! delete user info from all tables 
+        with get_db() as conn:
+            conn.execute("DELETE FROM users WHERE id = ? AND email = ? ",
+                    (user.id, user.email,))
+            conn.execute("DELETE FROM writing_profiles WHERE user_id = ?", (user.id,))
+            conn.execute("DELETE FROM generated WHERE user_id = ?", (user.id,))
 
-    logout_user()
+        logout_user()
 
-    return jsonify({"message": "Account deleted"})
+        return jsonify({"message": "Account deleted"}), 200
+    except sqlite3.Error:
+        return jsonify({"error": "Database error occurred while deleting account"}), 500
+    except:
+        return jsonify({"error":"Internal server error"}), 500
 
 
 # home page form
@@ -400,3 +391,43 @@ def generate():
         "generated_id": generated_id,
         "status": "processing"
     }), 202
+
+
+@main.route("/profile/<generated_id>", methods=["GET"])
+@login_required
+def getGeneratedText(generated_id):
+    try:
+        item = Generated.get_byID(generated_id, current_user.id)
+        if not item:
+            return jsonify({"error" : "Generated text not found"}), 404
+
+        text = item.get_generatedText()
+        
+        if item.prompt and text:
+            return jsonify({"prompt":item.prompt,"text" : text}), 200
+        elif item.prompt:
+            return jsonify({"prompt":item.prompt,"text" : "No data generated"}), 200
+        else:
+            return jsonify({"text" : "No data generated"}), 200
+                
+    except Exception as e:
+        print(e)
+        return jsonify({"error" : "Internal server error"}), 500
+
+
+@main.route("/profile/delete", methods=["POST"])
+@login_required
+def deleteWritingProfile():
+    try: 
+        data = request.get_json()
+        deleteIDs = [id for id in data.get('ids')]
+        placeholder = ','.join(['?'] * len(deleteIDs))
+        query = f"DELETE FROM writing_profiles WHERE id IN ({placeholder})"
+
+        print(deleteIDs)
+        with get_db() as conn:
+            conn.execute(query, deleteIDs)
+        return jsonify({"message" : "Delete successful"})
+    except Exception as e:
+        print(e)
+        return jsonify({"error" : "Internal server error"}), 500

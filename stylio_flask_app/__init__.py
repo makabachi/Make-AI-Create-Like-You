@@ -22,6 +22,8 @@ def create_app():
         init_db()
 
     login_manager.init_app(app)
+    login_manager.login_view = "main.login_page"
+    login_manager.login_message = "Please login to access this page."
 
     from app import User, main
     @login_manager.user_loader

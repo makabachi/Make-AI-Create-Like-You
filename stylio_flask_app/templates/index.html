@@ -83,24 +83,27 @@
     </div>
 
     <div id="reuseProfile">
-      {% if current_user.is_authenticated %}
+      {% if current_user.is_authenticated %} {% if profiles %}
 
-      <div class="writingStyleRadio">
-        <label>
-          <input type="radio" name="profile" id="" value="1" checked />
-          profile 1</label
-        ><br />
-        <label>
-          <input type="radio" name="profile" id="" value="" />
-          profile 2 </label
-        ><br />
-        <label>
-          <input type="radio" name="profile" id="" value="" />
-          profile 3
-        </label>
-      </div>
+      <ul>
+        {% for profile in profiles %}
+        <div class="reuseProfile-item">
+          <input
+            type="radio"
+            value="{{ profile.id }}"
+            id=""
+            name="reuseProfile-item"
+          /><label for="">{{ profile.name }}</label>
+        </div>
+        <br />
+        {% endfor %}
+      </ul>
 
       {% else %}
+      <p style="font-size: 0.9rem; margin-left: 5px">
+        No saved writing profiles
+      </p>
+      {% endif %} {% else %}
       <a
         href="{{ url_for('main.login_page') }}"
         style="font-size: 0.9rem; margin-left: 5px"

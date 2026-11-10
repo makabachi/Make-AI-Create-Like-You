@@ -1,46 +1,130 @@
 {% extends "layout.html" %} {% block title %}Stylio{% endblock %} {% block main
 %}
-
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/profile.css') }}"
+/>
 <div class="container">
-  <div class="profile-container">
-    <fieldset class="savedProfileContainer">
-      <legend>Writing Profiles</legend>
+  <div class="header">
+    <h2>Dashboard</h2>
+  </div>
+
+  <!-- tab -->
+  <div class="tab">
+    <button id="profTab-btn">Writing Profiles</button>
+    <button id="histTab-btn">History</button>
+    <button id="accTab-btn">Account Info</button>
+  </div>
+
+  <!-- writing profile tab -->
+  <div class="tab-content active" id="profile-tab">
+    <div class="card">
+      <h3>Manage Writing Profiles</h3>
 
       <div class="fieldset-content">
-        <!-- replace with user's saved writing style profiles -->
+        {% if profiles %}
+
         <ul id="profileList">
+          {% for profile in profiles %}
           <li class="profile-item">
-            <input
-              type="checkbox"
-              name="profileCheckbox"
-              class="profileCheckbox"
-            />
-
-            <label for="profileList" class="profileListLabel">Profile1</label>
+            <label class="profileListLabel">
+              <input
+                type="checkbox"
+                value="{{ profile.id }}"
+                name="profileCheckbox"
+                class="profileCheckbox"
+              />
+              {{ profile.name }}
+            </label>
+            <span class="list-status">{{ profile.status }}</span>
           </li>
-          <li class="profile-item">
-            <input
-              type="checkbox"
-              name="profileCheckbox"
-              class="profileCheckbox"
-            />
-            <label for="profileList" class="profileListLabel">Profile1</label>
-          </li>
+          {% endfor %}
         </ul>
-
         <div class="btnContainer">
-          <button class="transparentBtn" id="profile-editBtn">Edit</button>
+          <button class="transparentBtn editBtn" id="profile-editBtn">
+            Edit
+          </button>
           <button type="button" class="transparentBtn" id="profile-deleteBtn">
             Delete
           </button>
         </div>
+        {% else %}
+        <p style="font-size: 0.9rem; margin: 0px 0px 5px 5px">
+          No saved writing profiles
+        </p>
+        {% endif %}
       </div>
-    </fieldset>
+    </div>
+  </div>
 
-    <div class="userInfo-container">
-      <p class="txtarea-title">User Info</p>
-      <p style="margin: 12px 0px">Email: {{ current_user.email }}</p>
-      <button class="btn editBtn" id="deleteAccBtn">Delete Account</button>
+  <!-- history tab -->
+  <div class="tab-content" id="history-tab">
+    <div class="card">
+      <h3>History</h3>
+
+      {% if generated %}
+      <div class="fieldset-content">
+        <ul id="historyList">
+          <li class="history-item">
+            <span class="list-header" style="width: 75%"> Prompt </span>
+            <span class="history-date list-header">Created at</span>
+            <span class="list-status list-header">Status</span>
+          </li>
+          {% for item in generated %}
+          <li class="history-item">
+            {% if item.status == "ready" %}
+            <a href="" class="history-link" id="{{item.id}}">
+              {{ item.prompt }}
+            </a>
+            {% else %}
+            <div class="history-disabledlink">{{ item.prompt }}</div>
+            {% endif %}
+            <span class="history-date">{{ item.created_at }}</span>
+            <span class="list-status">{{item.status}}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      {% else %}
+      <div class="fieldset-content">
+        <p style="font-size: 0.9rem; margin-left: 5px">
+          Use Stylio to create new content in your own writing style!
+        </p>
+      </div>
+
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- generated Text tab -->
+  <div class="tab-content" id="generatedText-tab">
+    <div class="card">
+      <div class="generated-header-container">
+        <div class="generated-header">
+          <h4 id="backBtn">&lt;</h4>
+          <h4 id="generatedText-tab-prompt"></h4>
+        </div>
+        <h3 id="copyIcon">&#10697;</h3>
+        <h4 id="checkIcon">&checkmark;</h4>
+      </div>
+
+      <div class="fieldset-content">
+        <div id="generatedText"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- account info -->
+  <div class="tab-content" id="account-tab">
+    <div class="card">
+      <h3>Account Info</h3>
+      <div class="fieldset-content">
+        <p style="margin: 12px 0px">Email: {{ current_user.email }}</p>
+        <button class="transparentBtn editBtn" id="deleteAccBtn">
+          Delete Account
+        </button>
+      </div>
     </div>
   </div>
 </div>

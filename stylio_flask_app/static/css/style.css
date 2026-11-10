@@ -84,7 +84,7 @@ main {
   background-color: transparent;
   border-width: 0.5px;
   border-style: solid;
-  padding: 0.2em 10px;
+  padding: 0.3rem 10px;
   border-color: lightgrey;
   color: #38505c;
   font-size: smaller;
@@ -98,6 +98,28 @@ main {
 
 #removeFilesBtn {
   margin-top: 10px;
+}
+
+.profile-name-container {
+  margin-bottom: 10px;
+}
+
+.profile-name-container input[type="text"] {
+  padding-left: 5px;
+  margin-left: 10px;
+  border-top: transparent;
+  border-left: transparent;
+  border-right: transparent;
+  border-bottom-width: 1px;
+}
+
+.reuseProfile-item {
+  display: inline-flex;
+}
+
+.reuseProfile-item label {
+  padding-left: 10px;
+  font-size: 0.9rem;
 }
 
 textarea {
@@ -145,7 +167,7 @@ textarea {
 }
 
 .textarea_btn:hover,
-.transparentBtn:hover {
+.transparentBtn:hover:enabled {
   cursor: pointer;
   background-color: #d7dde6;
 }
@@ -180,110 +202,6 @@ input[type="checkbox"] {
 
 .prompt-container {
   margin-bottom: 15px;
-}
-
-/* profile.html */
-
-.profile-container {
-  display: flex;
-  flex-direction: column;
-  width: 50vw;
-  margin-top: 5vh;
-}
-.savedProfileContainer {
-  width: 100%;
-  padding: 10px 15px 15px 15px;
-  border-color: #38505c;
-  height: 100%;
-  border-radius: 5px;
-}
-.savedProfileContainer legend {
-  padding-left: 20px;
-  padding-right: 20px;
-  font-size: 1.2rem;
-}
-
-.fieldset-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.savedProfileContainer ul {
-  padding-left: 20px;
-  padding-bottom: 10px;
-  list-style-type: none;
-}
-
-.savedProfileContainer .profile-editbtn {
-  margin-left: 20px;
-  margin-top: 5px;
-}
-
-.profile-item {
-  margin-bottom: 5px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.profileCheckbox {
-  display: none;
-}
-
-#profile-editBtn {
-  color: #5c7e8f;
-  border-color: #5c7e8f;
-  font: smaller;
-}
-
-#profile-editBtn:hover {
-  color: white;
-  background-color: #5c7e8f9f;
-}
-
-#profile-deleteBtn {
-  color: red;
-  border-color: red;
-  display: none;
-  font: smaller;
-}
-
-#profile-deleteBtn:hover {
-  color: white;
-  background-color: rgba(255, 0, 0, 0.568);
-}
-
-.btnContainer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: 15px;
-}
-
-#discardBtn {
-  color: red;
-  border-color: red;
-  display: none;
-}
-#discardBtn:hover {
-  color: white;
-  background-color: rgba(255, 0, 0, 0.779);
-  border-color: transparent;
-}
-
-#saveBtn {
-  display: none;
-}
-
-.editbtn:hover {
-  color: white;
-  background-color: #5c7e8f;
-}
-
-.userInfo-container {
-  width: 100%;
-  margin-top: 40px;
 }
 
 /* footer */

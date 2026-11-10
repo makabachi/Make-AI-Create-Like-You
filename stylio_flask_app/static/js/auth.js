@@ -98,7 +98,7 @@ if (deleteAccBtn) {
       return;
     } else {
       try {
-        const response = await fetch("/delete", {
+        const response = await fetch("/api/delete", {
           method: "POST",
         });
         if (!response.ok) {
