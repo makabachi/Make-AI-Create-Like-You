@@ -168,17 +168,9 @@ def delete_account():
 
 
 # home page form
-@main.route("/api/analyze", methods=["POST"])
+@main.route("/api/profiles/<int:profile_id>/train", methods=["POST"])
 @login_required
-def analyze():
-    #db
-    try:
-        profile_id = int(request.form.get("profile_id"))
-    except (TypeError, ValueError):
-        return jsonify({
-            "error": "Profile ID required"
-        }), 400
-
+def train(profile_id):
     with get_db() as conn:
         profile = conn.execute(
             """

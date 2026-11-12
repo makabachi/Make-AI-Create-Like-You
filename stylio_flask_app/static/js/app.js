@@ -152,6 +152,7 @@ if (homePageForm) {
     );
 
     let data = new FormData();
+    let profileId = null;
 
     // validate form inputs and construct data
     if (selectedRadio && selectedRadio.value === "new") {
@@ -181,26 +182,29 @@ if (homePageForm) {
       }
       // new writing profile
       const profileName = document.getElementById("profileName").value.trim();
+      
+      profileId = await createWritingProfile(profileName);
 
-      if (!profileName) {
-        alert("Please enter a writing style name");
-        return;
-      }
-
-      const profileId = await createWritingProfile(profileName);
-      data.append("profile_id", profileId);
     } else if (selectedRadio && selectedRadio.value === "reuse") {
       const reuse = document.querySelector('input[name="profile"]:checked')?.value;
       if (reuse) {
-        data.append("profile_id", reuse);
+        profileId = reuse;
       }
     }
 
     // determine endpoint based on prompt checkbox is checked (analyze only or + generate)
     const prompt = document.getElementById("prompt");
-    let url_for = "/api/analyze";
+
+    if (!profileId) {
+        alert("Please select or create a writing profile");
+        return;
+    }
+
+    let url_for = `/api/profiles/${profileId}/train`;
+
     if (!promptCheckbox.checked) {
       data.append("prompt", prompt.value.trim());
+      data.append("profile_id", profileId);
       url_for = "/api/generate";
     }
 
