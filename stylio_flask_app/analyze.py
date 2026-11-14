@@ -49,7 +49,7 @@ modelName = "mistralai/Mistral-7B-Instruct-v0.2"
 # In[ ]:
 
 
-def train_model(training_samples, job_id):
+def train_model(training_samples, job_id, learning_rate, epochs):
 
     dataset = Dataset.from_list(training_samples)
 
@@ -103,13 +103,13 @@ def train_model(training_samples, job_id):
     training_config = SFTConfig(
         output_dir=OUTPUT_DIR,
 
-        num_train_epochs=3,
+        num_train_epochs=epochs,
 
         per_device_train_batch_size=1,
         per_device_eval_batch_size=1,
         gradient_accumulation_steps=8,
 
-        learning_rate=0.0003,
+        learning_rate=learning_rate,
         max_length=2048,
 
         completion_only_loss=True,

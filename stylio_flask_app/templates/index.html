@@ -38,6 +38,29 @@
           maxlength="100"
         />
       </div>
+
+      <!-- training settings -->
+      <div id="trainingSettings">
+        <label for="learningRate">Learning Rate</label>
+        <select id="learningRate" name="learning_rate">
+          <option value="0.00001">0.00001 (Best)</option>
+          <option value="0.00005">0.00005 (Balanced)</option>
+          <option value="0.0001" selected>0.0001 (Default)</option>
+          <option value="0.0003">0.0003 (Faster)</option>
+        </select>
+
+        <label for="epochs">Number of Epochs</label>
+        <input
+          type="number"
+          id="epochs"
+          name="epochs"
+          value="7"
+          min="1"
+          max="20"
+          step="1"
+        >
+      </div>
+
       <!-- File upload -->
       <div class="file-container">
         <label for="uploadFiles">Select Files</label>

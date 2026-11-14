@@ -202,7 +202,13 @@ if (homePageForm) {
 
     let url_for = `/api/profiles/${profileId}/train`;
 
-    if (!promptCheckbox.checked) {
+    if (promptCheckbox.checked) {
+      const learningRate =document.getElementById("learningRate").value;
+      const epochs = document.getElementById("epochs").value;
+      data.append("learning_rate", learningRate);
+      data.append("epochs", epochs);
+
+    } else {
       data.append("prompt", prompt.value.trim());
       data.append("profile_id", profileId);
       url_for = "/api/generate";

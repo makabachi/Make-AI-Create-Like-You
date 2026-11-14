@@ -191,6 +191,19 @@ def train(profile_id):
             "error": "This profile is already training"
         }), 409
 
+    # training parameters
+    try:
+        learning_rate = float(
+            request.form.get("learning_rate", 0.0001)
+        )
+        epochs = int(
+            request.form.get("epochs", 5)
+        )
+    except (TypeError, ValueError):
+        return jsonify({
+            "error": "Invalid training parameters"
+        }), 400
+
     # upload files
     files = request.files.getlist("sample")
 
@@ -268,7 +281,9 @@ def train(profile_id):
                     str(base_dir / "training_worker.py"),
                     job_id,
                     db_path,
-                    str(profile_id)
+                    str(profile_id),
+                    str(learning_rate),
+                    str(epochs)
                 ],
                 cwd=base_dir,
                 stdout=log,
