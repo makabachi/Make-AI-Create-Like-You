@@ -244,7 +244,7 @@ def train(profile_id):
                 status = 'queued',
                 queued_at = STRFTIME('%Y-%m-%d %H:%M:%f', 'now'),
                 learning_rate = ?,
-                epochs = ?,
+                epochs = ?
             WHERE id = ?
             AND user_id = ?
             AND status NOT IN ('queued', 'training')

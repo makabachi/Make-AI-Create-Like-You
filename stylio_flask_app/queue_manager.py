@@ -2,6 +2,7 @@
 import sqlite3
 import subprocess
 import threading
+import shutil
 
 from pathlib import Path
 
@@ -110,7 +111,7 @@ def execute_task(task, db_path):
 
         command = [
             PYTHON_PATH,
-            str(BASE_DIR / "training_worker.py"),
+            str(BASE_DIR / "clean_data.py"),
             task["job_id"],
             str(db_path),
             str(task_id),
@@ -244,6 +245,19 @@ def run_queue(db_path, stop_event=None):
                     print(
                         f"[QUEUE] Failed to update status: "
                         f"{db_error}",
+                        flush=True
+                    )
+                # clean uploaded data
+            finally:
+                if task["task_type"] == "training":
+                    job_id = task["job_id"]
+                    job_dir = BASE_DIR / "uploads" / job_id
+
+                    if job_dir.exists():
+                        shutil.rmtree(job_dir, ignore_errors=True)
+
+                    print(
+                        f"[QUEUE] Deleted uploads for {job_id}",
                         flush=True
                     )
 

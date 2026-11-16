@@ -10,11 +10,8 @@ print("GPU count:", torch.cuda.device_count())
 print("GPU:", torch.cuda.get_device_name(0))
 
 
-from transformers import AutoTokenizer, AutoModelForCausalLM, TrainingArguments, Trainer, BitsAndBytesConfig
-from peft import LoraConfig, get_peft_model, TaskType, PeftModel
-from datasets import load_dataset
-from trl import SFTConfig, SFTTrainer
-import json
+from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from peft import PeftModel
 
 #optinal. I use it because I want to use my amd gpu. Otherwise it will get error
 torch.backends.cuda.enable_flash_sdp(False)

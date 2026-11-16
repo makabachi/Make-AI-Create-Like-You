@@ -1,9 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[ ]:
-
-
 #This cell is for me to use correct gpu for training. I have 2 GPUs, but I want to use the second one for training. The first one is used for other tasks.
 import os
 import torch
@@ -19,35 +13,20 @@ if torch.cuda.is_available():
 else:
     print("No compatible GPU detected by PyTorch")
 
-# In[ ]:
-
-
-from transformers import AutoTokenizer, AutoModelForCausalLM, TrainingArguments, Trainer, BitsAndBytesConfig
-from peft import LoraConfig, get_peft_model, TaskType, PeftModel
+from transformers import AutoModelForCausalLM, BitsAndBytesConfig
+from peft import LoraConfig, PeftModel
 from datasets import Dataset
 from trl import SFTConfig, SFTTrainer
 import json
 
-# In[ ]:
-
-
 print(torch.cuda.device_count())
 print(torch.cuda.get_device_name(0))
-
-# In[ ]:
-
 
 #optinal. I use it because I want to use my amd gpu. Otherwise it will get error
 torch.backends.cuda.enable_flash_sdp(False)
 torch.backends.cuda.enable_mem_efficient_sdp(False)
 
-# In[ ]:
-
-
 modelName = "mistralai/Mistral-7B-Instruct-v0.2"
-
-# In[ ]:
-
 
 def train_model(training_samples, job_id, learning_rate, epochs, previous_adapter=None):
 
