@@ -35,13 +35,13 @@ if (deleteBtn) {
     });
     if (confirm("Are you sure you want to delete?")) {
       try {
-        const response = await fetch("/profile/delete", {
-          method: "POST",
+        const response = await fetch("/api/profile/delete", {
+          method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ids: checkedIDs }),
         });
         if (!response.ok) {
-          alert("Failed to retrieve generated text");
+          alert("Failed to delete profile");
           return;
         }
 
@@ -51,11 +51,7 @@ if (deleteBtn) {
       } catch (error) {
         alert("error: ", error);
         console.log(error);
-        return;
       }
-
-      // delete div
-      window.location.reload();
     }
   });
 }
@@ -117,7 +113,7 @@ if (historyLinks) {
     element.addEventListener("click", async (event) => {
       event.preventDefault();
       try {
-        const url = `/profile/${element.id}`;
+        const url = `/api/profile/${element.id}`;
         const response = await fetch(url);
         if (!response.ok) {
           alert("Failed to retrieve generated text");

@@ -58,7 +58,7 @@ if (loginForm) {
       await sendAuthRequest("/api/login", email, password);
 
       alert("Login successful!");
-      window.location.href = "/";
+      window.location.href = "/analysis";
     } catch (error) {
       alert(error.message);
     }
@@ -92,24 +92,28 @@ if (logoutLink) {
 // Delete Account
 const deleteAccBtn = document.getElementById("deleteAccBtn");
 if (deleteAccBtn) {
-  deleteAccBtn.addEventListener("click", async (event) => {
-    confirmDel = confirm("Are you sure you would like to delete this account?");
+  deleteAccBtn.addEventListener("click", async () => {
+    const confirmDel = confirm(
+      "Are you sure you would like to delete this account?",
+    );
     if (!confirmDel) {
       return;
-    } else {
-      try {
-        const response = await fetch("/api/delete", {
-          method: "POST",
-        });
-        if (!response.ok) {
-          throw new Error("Account deletion failed.\nPlease try again");
-        }
-
-        window.location.href = "/";
-        alert("Account deleted.");
-      } catch (error) {
-        alert(error.message);
+    }
+    try {
+      const response = await fetch("/api/delete", {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(
+          data.error || "Account deletion failed.\nPlease try again",
+        );
       }
+
+      window.location.href = "/analysis";
+      alert("Account deleted.");
+    } catch (error) {
+      alert(error.message);
     }
   });
 }

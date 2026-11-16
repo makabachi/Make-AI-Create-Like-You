@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stylio</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/main.css') }}"
+    />
+    <!-- font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="navigation-bar">
+      <ul>
+        <li class="navigation-title">
+          <a href="{{ url_for('main.main_page' )}}" class="navigation-title"
+            >Stylio</a
+          >
+        </li>
+        <div class="navigation-bar-right">
+          <li>
+            {% if current_user.is_authenticated %}
+            <a style="cursor: pointer" id="logoutLink">Logout</a>
+            {% else %}
+            <a href="{{ url_for('main.login_page') }}" id="loginLink">Login</a>
+            {% endif %}
+          </li>
+          <li><a href="{{ url_for('main.home') }}">Analysis</a></li>
+
+          {% if current_user.is_authenticated %}
+          <li><a href="{{ url_for('main.profile_page') }}">Profile</a></li>
+          {% endif %}
+        </div>
+      </ul>
+    </div>
+
+    <div class="container">
+      <div class="subtitleOuterContainer">
+        <div class="subtitleInnerContent">
+          <div class="subtitleContainer">
+            <p class="subtitle">Make AI <br />Create Like You</p>
+            {% if not current_user.is_authenticated %}
+            <div class="btnContainer">
+              <p style="color: #326080; font-weight: bold">
+                Ready to get started?
+              </p>
+              <a
+                class="btn subtitleBtnText"
+                href="{{ url_for('main.register_page') }}"
+                >Create Account &#8594;</a
+              >
+              <a
+                class="btn subtitleBtnText"
+                href="{{ url_for('main.login_page') }}"
+                >Login</a
+              >
+            </div>
+            {%else%}
+            <div class="btnContainer">
+              <a class="btn subtitleBtnText" href="{{ url_for('main.home') }}"
+                >Create new content &#8594;</a
+              >
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="instructionContainer">
+        <div class="instructionInnerContent">
+          <div class="instruction">
+            <h2 class="instruction-title">How it works:</h2>
+            <div>
+              <p class="instruction-step">1. Create your writing profile</p>
+              <p class="instructions-sub">
+                Upload text files / documents, or copy & paste your sample
+                writings
+              </p>
+            </div>
+            <div>
+              <p class="instruction-step">2. Train your AI</p>
+              <p class="instructions-sub">
+                Let Stylio learn your writing patterns based on the samples
+              </p>
+            </div>
+            <div>
+              <p class="instruction-step">3. Start generating</p>
+              <p class="instructions-sub">
+                Enter any prompt and generate new content!
+              </p>
+            </div>
+            <div>
+              <p class="instruction-step">4. Reuse and Retrain</p>
+              <p class="instructions-sub">
+                Created writing profiles can be reused, <br />or retrained by
+                providing additional writing samples
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p class="footer-text">Stylio</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/auth.js')}}"></script>
+  </body>
+</html>

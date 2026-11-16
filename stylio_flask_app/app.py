@@ -11,6 +11,10 @@ main = Blueprint("main", __name__)
 
 # Serve HTML pages
 @main.route("/")
+def main_page():
+    return render_template("main.html")
+
+@main.route("/analysis")
 def home():
     if current_user.is_authenticated:
         profiles = WritingProfile.get_forDashboard(current_user.id)
@@ -143,23 +147,24 @@ def get_current_user():
     })
 
 # Delete Account
-@main.route("/api/delete", methods=["POST"])
+@main.route("/api/delete", methods=["DELETE"])
 @login_required
 def delete_account():
     try:
         user = current_user
-        if user is None: return None
+        if user is None:
+            return jsonify({"error": "Unauthorized"}), 401
 
-        # FIX!! delete user info from all tables 
         with get_db() as conn:
-            conn.execute("DELETE FROM users WHERE id = ? AND email = ? ",
-                    (user.id, user.email,))
+            
             conn.execute("DELETE FROM writing_profiles WHERE user_id = ?", (user.id,))
             conn.execute("DELETE FROM generated WHERE user_id = ?", (user.id,))
-
+            conn.execute("DELETE FROM users WHERE id = ? AND email = ? ",
+                                (user.id, user.email,))
+    
         logout_user()
-
         return jsonify({"message": "Account deleted"}), 200
+    
     except sqlite3.Error:
         return jsonify({"error": "Database error occurred while deleting account"}), 500
     except:
@@ -321,7 +326,7 @@ def generate():
     }), 202
 
 
-@main.route("/profile/<generated_id>", methods=["GET"])
+@main.route("/api/profile/<generated_id>", methods=["GET"])
 @login_required
 def getGeneratedText(generated_id):
     try:
@@ -343,19 +348,22 @@ def getGeneratedText(generated_id):
         return jsonify({"error" : "Internal server error"}), 500
 
 
-@main.route("/profile/delete", methods=["POST"])
+@main.route("/api/profile/delete", methods=["DELETE"])
 @login_required
 def deleteWritingProfile():
     try: 
         data = request.get_json()
-        deleteIDs = [id for id in data.get('ids')]
+        deleteIDs = data.get('ids', [])
+        if not deleteIDs:
+            return jsonify({"error": "No IDs provided for deletion"}), 400
+        
         placeholder = ','.join(['?'] * len(deleteIDs))
         query = f"DELETE FROM writing_profiles WHERE id IN ({placeholder})"
 
-        print(deleteIDs)
         with get_db() as conn:
             conn.execute(query, deleteIDs)
-        return jsonify({"message" : "Delete successful"})
+        return jsonify({"message" : "Delete successful"}), 200
+    
     except Exception as e:
         print(e)
         return jsonify({"error" : "Internal server error"}), 500

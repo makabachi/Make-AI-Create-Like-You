@@ -1,0 +1,102 @@
+/* main.html */
+body {
+  /* font-family: inherit;
+  color: #2c4854;
+  height: 100%;
+  width: 100%;
+  background-color: #326080; */
+  background-color: #f8fafc;
+  margin: 0;
+}
+main {
+  padding: 0 !important;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: auto;
+  background-color: #f8fafc;
+}
+.subtitleOuterContainer {
+  width: 100vw;
+  background: #326080;
+  background: linear-gradient(
+    180deg,
+    rgba(50, 96, 128, 1) 0%,
+    rgba(248, 250, 252, 1) 100%
+  );
+
+  padding: 3rem 1rem 5rem 2rem;
+  color: #f8fafc;
+}
+.subtitleInnerContent {
+  width: 100%;
+  margin-left: 10vw;
+  margin-right: auto;
+  padding: 0 1rem;
+  text-align: left;
+}
+.instructionInnerContent {
+  width: 100%;
+  margin-left: auto;
+  margin-right: 10vw;
+  padding: 0 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+.subtitleContainer {
+  width: max-content;
+  color: #f8fafc;
+}
+
+.subtitle {
+  font-size: 3rem;
+  font-family: "Anton", sans-serif;
+  padding-left: 1rem;
+}
+
+.btnContainer {
+  margin: 10px 0px 0px 10%;
+}
+.btnContainer p {
+  margin-bottom: 15px;
+}
+
+.subtitleBtnText {
+  margin-right: 5px;
+}
+.subtitleBtn:hover {
+  background-color: #f8fafc;
+  color: #326080;
+}
+
+.subtitleBtnText {
+  text-decoration: none;
+  color: #f8fafc;
+}
+
+.instructionContainer {
+  background-color: #f8fafc;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.instruction-title {
+  font-family: "Anton", sans-serif;
+  font-weight: lighter;
+  font-size: 1.5rem;
+  color: #326080;
+}
+.instruction {
+  margin: 30px 40px;
+}
+.instruction-step {
+  font-size: 1.1rem;
+}
+
+.instructions-sub {
+  padding: 12px 0px 12px 15px;
+  border-left: solid lightgrey 1px;
+  margin-left: 4px;
+}

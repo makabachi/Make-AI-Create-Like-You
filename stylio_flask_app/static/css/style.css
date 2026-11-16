@@ -13,19 +13,21 @@
   padding: 0.8rem 2rem;
   display: flex;
   align-items: center;
-  background-color: #5c7e8f;
-  color: #dde2e8;
+  background-color: #326080;
+  color: #f8fafc;
 }
 
 .navigation-title {
   font-family: "Anton", sans-serif;
-  font-size: 2rem;
+  font-size: 2.5rem;
+  text-decoration: none;
+  color: #f8fafc;
 }
-.navigation-subtitle {
+/* .navigation-subtitle {
   font-family: "Anton", sans-serif;
   margin-left: 1rem;
   padding-top: 0.8rem;
-}
+} */
 .navigation-bar-right {
   display: flex;
   margin-left: auto;
@@ -34,12 +36,13 @@
 
 .navigation-bar-right li a {
   text-decoration: none;
-  color: #dde2e8;
+  color: #f8fafc;
   font-size: smaller;
 }
 
-.navigation-bar-right li a:hover {
-  color: white;
+.navigation-bar-right li a:hover,
+.navigation-title:hover {
+  color: #f8fafc;
 }
 
 /* main body (index.html) */
@@ -204,10 +207,31 @@ input[type="checkbox"] {
   margin-bottom: 15px;
 }
 
+.newProfileSettings {
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  padding-left: 5px;
+}
+
+#trainingSettings label {
+  padding-right: 5px;
+}
+
+#trainingSettings input[type="number"],
+.newProfileSettings input[type="text"] {
+  border: none;
+  border-bottom: solid 1px lightgrey;
+}
+#trainingSettings select {
+  margin-right: 10px;
+  border: none;
+  border-bottom: solid 1px lightgrey;
+}
+
 /* footer */
 .footer {
-  background-color: #5c7e8f;
-  color: #dde2e8;
+  background-color: #326080;
+  color: #f8fafc;
   width: 100%;
   margin-top: 5%;
   height: 4rem;
