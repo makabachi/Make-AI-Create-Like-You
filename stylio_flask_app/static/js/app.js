@@ -169,7 +169,7 @@ if (homePageForm) {
         }
       });
 
-      if (!hasFiles && isempty) {
+      if (promptCheckbox.checked && !hasFiles && isempty) {
         event.preventDefault();
         alert("Upload at least one file or enter samples in the box.");
         return;
@@ -186,7 +186,7 @@ if (homePageForm) {
       profileId = await createWritingProfile(profileName);
 
     } else if (selectedRadio && selectedRadio.value === "reuse") {
-      const reuse = document.querySelector('input[name="profile"]:checked')?.value;
+      const reuse = document.querySelector('input[name="reuseProfile-item"]:checked')?.value;
       if (reuse) {
         profileId = reuse;
       }

@@ -1,0 +1,270 @@
+
+import sqlite3
+import subprocess
+import threading
+
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
+PYTHON_PATH = (r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe")
+
+POLL_INTERVAL = 2
+
+
+def get_next_task(db_path):
+    conn = sqlite3.connect(db_path, timeout=30)
+    conn.row_factory = sqlite3.Row
+
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+
+        task = conn.execute("""
+            SELECT task_type, id, queued_at
+            FROM (
+                SELECT
+                    'training' AS task_type,
+                    id,
+                    queued_at
+                FROM writing_profiles
+                WHERE status = 'queued'
+
+                UNION ALL
+
+                SELECT
+                    'generation' AS task_type,
+                    id,
+                    queued_at
+                FROM generated
+                WHERE status = 'queued'
+            )
+            ORDER BY
+                queued_at ASC,
+                task_type ASC,
+                id ASC
+            LIMIT 1
+        """).fetchone()
+
+        if task is None:
+            conn.commit()
+            return None
+
+        task = dict(task)
+
+        if task["task_type"] == "training":
+
+            profile = conn.execute("""
+                SELECT job_id, learning_rate, epochs
+                FROM writing_profiles
+                WHERE id = ?
+            """, (task["id"],)).fetchone()
+
+
+            if profile is None or not profile["job_id"]:
+                conn.execute("""
+                    UPDATE writing_profiles
+                    SET status = 'failed'
+                    WHERE id = ?
+                """, (task["id"],))
+
+                conn.commit()
+                return None
+
+            task["job_id"] = profile["job_id"]
+            task["learning_rate"] = profile["learning_rate"]
+            task["epochs"] = profile["epochs"]
+
+            conn.execute("""
+                UPDATE writing_profiles
+                SET status = 'training'
+                WHERE id = ?
+                  AND status = 'queued'
+            """, (task["id"],))
+
+        else:
+            conn.execute("""
+                UPDATE generated
+                SET status = 'processing'
+                WHERE id = ?
+                  AND status = 'queued'
+            """, (task["id"],))
+
+        conn.commit()
+        return task
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
+
+def execute_task(task, db_path):
+    task_type = task["task_type"]
+    task_id = task["id"]
+
+    if task_type == "training":
+
+        command = [
+            PYTHON_PATH,
+            str(BASE_DIR / "training_worker.py"),
+            task["job_id"],
+            str(db_path),
+            str(task_id),
+            str(task["learning_rate"]),
+            str(task["epochs"])
+        ]
+
+        table = "writing_profiles"
+        active_status = "training"
+
+    else:
+
+        command = [
+            PYTHON_PATH,
+            str(BASE_DIR / "generate.py"),
+            str(task_id),
+            str(db_path)
+        ]
+
+        table = "generated"
+        active_status = "processing"
+
+    log_dir = BASE_DIR / "queue_logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    log_file = log_dir / (
+        f"{task_type}_{task_id}.log"
+    )
+
+    print(
+        f"[QUEUE] Starting {task_type} task {task_id}",
+        flush=True
+    )
+
+    with open(log_file, "a", encoding="utf-8") as log:
+        result = subprocess.run(
+            command,
+            cwd=BASE_DIR,
+            stdout=log,
+            stderr=subprocess.STDOUT
+        )
+
+    with sqlite3.connect(db_path, timeout=30) as conn:
+        row = conn.execute(
+            f"SELECT status FROM {table} WHERE id = ?",
+            (task_id,)
+        ).fetchone()
+
+        if row is None:
+            print(
+                f"[QUEUE] Task {task_id} was deleted",
+                flush=True
+            )
+            return
+
+        if result.returncode == 0 and row[0] == "ready":
+            print(
+                f"[QUEUE] {task_type} {task_id} completed",
+                flush=True
+            )
+            return
+
+        conn.execute(
+            f"""
+            UPDATE {table}
+            SET status = 'failed'
+            WHERE id = ?
+              AND status = ?
+            """,
+            (task_id, active_status)
+        )
+
+        print(
+            f"[QUEUE] {task_type} {task_id} failed. "
+            f"Check {log_file}",
+            flush=True
+        )
+
+
+def mark_failed(task, db_path):
+    if task["task_type"] == "training":
+        table = "writing_profiles"
+        active_status = "training"
+    else:
+        table = "generated"
+        active_status = "processing"
+
+    with sqlite3.connect(db_path, timeout=30) as conn:
+        conn.execute(
+            f"""
+            UPDATE {table}
+            SET status = 'failed'
+            WHERE id = ?
+              AND status = ?
+            """,
+            (task["id"], active_status)
+        )
+
+
+def run_queue(db_path, stop_event=None):
+    db_path = Path(db_path).resolve()
+
+    if stop_event is None:
+        stop_event = threading.Event()
+
+    print("[QUEUE] GPU started", flush=True)
+    print(f"[QUEUE] Database: {db_path}", flush=True)
+
+    while not stop_event.is_set():
+
+        try:
+            task = get_next_task(db_path)
+
+            if task is None:
+                stop_event.wait(POLL_INTERVAL)
+                continue
+
+            try:
+                execute_task(task, db_path)
+
+            except Exception as error:
+                print(
+                    f"[QUEUE] Execution error: {error}",
+                    flush=True
+                )
+
+                try:
+                    mark_failed(task, db_path)
+                except Exception as db_error:
+                    print(
+                        f"[QUEUE] Failed to update status: "
+                        f"{db_error}",
+                        flush=True
+                    )
+
+        except Exception as error:
+            print(
+                f"[QUEUE] Database error: {error}",
+                flush=True
+            )
+            stop_event.wait(POLL_INTERVAL)
+
+    print("[QUEUE] manager stopped", flush=True)
+
+
+def start_queue_manager(app):
+    db_path = Path(app.config["DB_PATH"]).resolve()
+
+    manager = threading.Thread(
+        target=run_queue,
+        args=(db_path,),
+        daemon=True,
+        name="StylioGPUQueue"
+    )
+
+    manager.start()
+
+    return manager

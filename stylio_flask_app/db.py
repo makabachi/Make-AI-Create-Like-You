@@ -31,8 +31,11 @@ def init_db():
                 adapter_path TEXT,
                 base_model TEXT,
                 status TEXT NOT NULL DEFAULT 'not_trained'
-                    CHECK (status IN ('not_trained', 'training', 'ready', 'failed')),
+                    CHECK (status IN ('not_trained', 'queued', 'training', 'ready', 'failed')),
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                queued_at TIMESTAMP,
+                learning_rate REAL DEFAULT 0.0001,
+                epochs INTEGER DEFAULT 7,
 
                 FOREIGN KEY (user_id)
                     REFERENCES users(id)
@@ -49,9 +52,10 @@ def init_db():
                 prompt TEXT NOT NULL,
                 generated TEXT,
                 status TEXT NOT NULL DEFAULT 'processing'
-                    CHECK (status IN ('processing', 'ready', 'failed')),
+                    CHECK (status IN ('processing', 'queued', 'ready', 'failed')),
 
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                queued_at TIMESTAMP,
 
                 FOREIGN KEY (user_id)
                     REFERENCES users(id)

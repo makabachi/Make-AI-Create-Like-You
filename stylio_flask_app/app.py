@@ -5,7 +5,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db
 from pathlib import Path
 from uuid import uuid4
-import subprocess
 from models import User, WritingProfile, Generated
 
 main = Blueprint("main", __name__)
@@ -186,7 +185,7 @@ def train(profile_id):
             "error": "Profile not found"
         }), 404
 
-    if profile["status"] == "training":
+    if profile["status"] in ("queued", "training"):
         return jsonify({
             "error": "This profile is already training"
         }), 409
@@ -234,7 +233,7 @@ def train(profile_id):
     if not saved_files:
         return jsonify({"error": "No text provided"}), 400
     
-    # mark as training
+    # mark as training/queued
     with get_db() as conn:
 
         cursor = conn.execute(
@@ -242,15 +241,20 @@ def train(profile_id):
             UPDATE writing_profiles
             SET job_id = ?,
                 base_model = ?,
-                status = 'training',
+                status = 'queued',
+                queued_at = STRFTIME('%Y-%m-%d %H:%M:%f', 'now'),
+                learning_rate = ?,
+                epochs = ?,
                 adapter_path = NULL
             WHERE id = ?
-              AND user_id = ?
-              AND status != 'training'
+            AND user_id = ?
+            AND status NOT IN ('queued', 'training')
             """,
             (
                 job_id,
                 "mistralai/Mistral-7B-Instruct-v0.2",
+                learning_rate,
+                epochs,
                 profile_id,
                 current_user.id
             )
@@ -261,57 +265,11 @@ def train(profile_id):
                 "error": "Training already started"
             }), 409
 
-
-    # Start training in a separate process
-    python_path = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
-
-    base_dir = Path(__file__).resolve().parent
-
-    db_path = str(
-        Path(current_app.config["DB_PATH"]).resolve()
-    )
-
-    log_path = job_dir / "training.log"
-
-    try:
-        with open(log_path, "w", encoding="utf-8") as log:
-            subprocess.Popen(
-                [
-                    python_path,
-                    str(base_dir / "training_worker.py"),
-                    job_id,
-                    db_path,
-                    str(profile_id),
-                    str(learning_rate),
-                    str(epochs)
-                ],
-                cwd=base_dir,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                start_new_session=True
-            )
-
-    except OSError:
-        # If training cannot start, update database
-        with get_db() as conn:
-            conn.execute(
-                """
-                UPDATE writing_profiles
-                SET status = 'failed'
-                WHERE id = ? AND job_id = ?
-                """,
-                (profile_id, job_id)
-            )
-
-        return jsonify({
-            "error": "Failed to start training"
-        }), 500
-
     return jsonify({
-        "message": "Training started",
+        "message": "Training queued",
         "job_id": job_id,
         "profile_id": profile_id,
-        "file_count": len(saved_files)
+        "status": "queued"
     }), 202
 
 @main.route("/api/generate", methods=["POST"])
@@ -351,47 +309,11 @@ def generate():
         # Create generation record
         cursor = conn.execute("""
             INSERT INTO generated
-                (user_id, writingProfile_id, prompt, status)
-            VALUES (?, ?, ?, 'processing')
+                (user_id, writingProfile_id, prompt, status, queued_at)
+            VALUES (?, ?, ?, 'queued', STRFTIME('%Y-%m-%d %H:%M:%f', 'now'))
         """, (current_user.id, profile_id, prompt))
 
         generated_id = cursor.lastrowid
-
-    # Start generation in another Python process
-    python_path = r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe"
-    base_dir = Path(__file__).resolve().parent
-    db_path = str(Path(current_app.config["DB_PATH"]).resolve())
-
-    log_dir = base_dir / "generation_logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
-
-    log_path = log_dir / f"{generated_id}.log"
-
-    try:
-        with open(log_path, "w", encoding="utf-8") as log:
-            subprocess.Popen(
-                [
-                    python_path,
-                    str(base_dir / "generate.py"),
-                    str(generated_id),
-                    db_path
-                ],
-                cwd=base_dir,
-                stdout=log,
-                stderr=subprocess.STDOUT
-            )
-
-    except OSError:
-        with get_db() as conn:
-            conn.execute("""
-                UPDATE generated
-                SET status = 'failed'
-                WHERE id = ?
-            """, (generated_id,))
-
-        return jsonify({
-            "error": "Failed to start generation"
-        }), 500
 
     return jsonify({
         "message": "Generation started",
