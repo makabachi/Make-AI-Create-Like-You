@@ -49,7 +49,7 @@ modelName = "mistralai/Mistral-7B-Instruct-v0.2"
 # In[ ]:
 
 
-def train_model(training_samples, job_id, learning_rate, epochs):
+def train_model(training_samples, job_id, learning_rate, epochs, previous_adapter=None):
 
     dataset = Dataset.from_list(training_samples)
 
@@ -138,16 +138,40 @@ def train_model(training_samples, job_id, learning_rate, epochs):
         },
     )
 
-    # Your existing SFTConfig
-    trainer = SFTTrainer(
-        model=MODEL_NAME,
+    if previous_adapter:
+        # Load the original base model
+        base_model = AutoModelForCausalLM.from_pretrained(
+            MODEL_NAME,
+            quantization_config=quantization_config,
+            dtype=compute_dtype,
+            device_map="auto"
+        )
 
-        args=training_config,
+        base_model.config.use_cache = False
 
-        train_dataset=dataset,
+        # Load previous LoRA weights for continued training
+        model = PeftModel.from_pretrained(
+            base_model,
+            previous_adapter,
+            is_trainable=True
+        )
 
-        peft_config=lora_config
-    )
+        # already initialized during first training
+        training_config.model_init_kwargs = None
+
+        trainer = SFTTrainer(
+            model=model,
+            args=training_config,
+            train_dataset=dataset
+        )
+    else:
+        # existing SFTConfig
+        trainer = SFTTrainer(
+            model=MODEL_NAME,
+            args=training_config,
+            train_dataset=dataset,
+            peft_config=lora_config
+        )
 
     trainer.train()
 

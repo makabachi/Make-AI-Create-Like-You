@@ -173,7 +173,7 @@ def train(profile_id):
     with get_db() as conn:
         profile = conn.execute(
             """
-            SELECT id, status
+            SELECT id, status, adapter_path, base_model
             FROM writing_profiles
             WHERE id = ? AND user_id = ?
             """,
@@ -245,7 +245,6 @@ def train(profile_id):
                 queued_at = STRFTIME('%Y-%m-%d %H:%M:%f', 'now'),
                 learning_rate = ?,
                 epochs = ?,
-                adapter_path = NULL
             WHERE id = ?
             AND user_id = ?
             AND status NOT IN ('queued', 'training')

@@ -55,7 +55,7 @@ def get_next_task(db_path):
         if task["task_type"] == "training":
 
             profile = conn.execute("""
-                SELECT job_id, learning_rate, epochs
+                SELECT job_id, learning_rate, epochs, adapter_path
                 FROM writing_profiles
                 WHERE id = ?
             """, (task["id"],)).fetchone()
@@ -74,6 +74,7 @@ def get_next_task(db_path):
             task["job_id"] = profile["job_id"]
             task["learning_rate"] = profile["learning_rate"]
             task["epochs"] = profile["epochs"]
+            task["previous_adapter"] = profile["adapter_path"]
 
             conn.execute("""
                 UPDATE writing_profiles
@@ -114,7 +115,8 @@ def execute_task(task, db_path):
             str(db_path),
             str(task_id),
             str(task["learning_rate"]),
-            str(task["epochs"])
+            str(task["epochs"]),
+            task["previous_adapter"] or ""
         ]
 
         table = "writing_profiles"
