@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 from docx import Document
-from train import train_model
+from trainer import train_model
 import re
 import math
 import sqlite3

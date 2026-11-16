@@ -127,7 +127,7 @@ def execute_task(task, db_path):
 
         command = [
             PYTHON_PATH,
-            str(BASE_DIR / "generate.py"),
+            str(BASE_DIR / "generator.py"),
             str(task_id),
             str(db_path)
         ]
