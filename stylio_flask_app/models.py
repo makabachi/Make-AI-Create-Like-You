@@ -133,16 +133,25 @@ class Evaluator:
 
     # extracts features and converts text to feature dataframe
     def to_df(self, data):
+        
         features = []
         for text in data["completion"]:
             f = self.extract_features(text)
-            features.append(f.values())
-            names = f.keys()
+            if f:
+                features.append(f.values())
+                names = f.keys()
+
+        if not features:
+            raise ValueError("No valid features extracted")
 
         return pd.DataFrame(features, columns=names)
 
-    def evaluate(self, generated_data):
-        generated_df = self.to_df(generated_data)
+    def evaluate(self, generated_text):
+        if not hasattr(self, "gmm") or self.gmm is None:
+            raise RuntimeError("Evaluator model has not been fitted.")
+        
+        gen_features = self.extract_features(generated_text)
+        generated_df = pd.DataFrame(gen_features.values(), columns=gen_features.keys())
 
         # cosine similarity
         X_scaled_mm = self.minMaxScaler.transform(self.df)
@@ -172,15 +181,18 @@ class Evaluator:
             }
 
 
-    def fit_profile(self, feature_df, covariance_type):
+    def fit_profile(self, feature_df, covariance_type="tied"):
+        if feature_df is None or len(feature_df) < 2:
+            raise ValueError("Insufficient data.")
+
         self.df = feature_df
         self.covariance_type = covariance_type
 
         self.X_scaled = self.scaler.fit_transform(self.df)
 
-        self.pca = PCA(n_components=2).fit_transform(self.X_scaled)
+        self.pca = PCA(n_components=2)
 
-        X = self.pca.transform(self.X_scaled) # with PCA 
+        X = self.pca.fit_transform(self.X_scaled) # with PCA 
         # X = self.X_scaled  # without PCA
 
         # determine n_components
@@ -296,11 +308,11 @@ class Evaluator:
         return features 
 
 
-    def avg_words_per_paragraph(str):
-        paragraphs = [p.strip() for p in str.split('\n')]
-        if not paragraphs: return
-        wordCount = [len(p.split()) for p in paragraphs]
-        return sum(wordCount) / len(paragraphs)
+    # def avg_words_per_paragraph(str):
+    #     paragraphs = [p.strip() for p in str.split('\n')]
+    #     if not paragraphs: return
+    #     wordCount = [len(p.split()) for p in paragraphs]
+    #     return sum(wordCount) / len(paragraphs)
 
     def sentiment_score(self,text):
         split = nltk.sent_tokenize(text)
@@ -313,7 +325,7 @@ class Evaluator:
     # extracts features from a text string
     def extract_features(self, text):
         if not isinstance(text, str) or not text.strip():
-            return
+            raise ValueError("Missing or empty input")
 
         wordCount = len(text.split())
         charCount = len(text)
@@ -322,7 +334,7 @@ class Evaluator:
         features = {
             "avg_word_length" : charCount/wordCount,
             "avg_sentence_length" : wordCount/sentenceCount,
-            "avg_words_per_paragraph" : self.avg_words_per_paragraph(text),
+            # "avg_words_per_paragraph" : self.avg_words_per_paragraph(text),
             "stddev_sentence_length" : self.stddev_sentence_length(text),
             "type_token_ratio" : self.type_token_ratio(text),
             "stop_words_ratio" : self.stop_words_ratio(text),
@@ -333,7 +345,7 @@ class Evaluator:
             "comma_count" : text.count(","),
             "semicolon_count" : text.count(";"),
             "colon_count" : text.count(":"),
-            "emdash_count" : text.count("-"),
+            "emdash_count" : text.count("—"),
             "sentiment_score" : self.sentiment_score(text),
             "flesch_reading_ease" : textstat.flesch_reading_ease(text),
         }
