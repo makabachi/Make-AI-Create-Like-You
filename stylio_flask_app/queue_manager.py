@@ -127,7 +127,7 @@ def execute_task(task, db_path):
 
         command = [
             PYTHON_PATH,
-            str(BASE_DIR / "generate.py"),
+            str(BASE_DIR / "generator.py"),
             str(task_id),
             str(db_path)
         ]
@@ -191,32 +191,25 @@ def execute_task(task, db_path):
             flush=True
         )
 
-
-def mark_failed(task, db_path):
-    if task["task_type"] == "training":
-        table = "writing_profiles"
-        active_status = "training"
-    else:
-        table = "generated"
-        active_status = "processing"
-
-    with sqlite3.connect(db_path, timeout=30) as conn:
-        conn.execute(
-            f"""
-            UPDATE {table}
-            SET status = 'failed'
-            WHERE id = ?
-              AND status = ?
-            """,
-            (task["id"], active_status)
-        )
-
-
 def run_queue(db_path, stop_event=None):
     db_path = Path(db_path).resolve()
 
     if stop_event is None:
         stop_event = threading.Event()
+
+    # Mark interrupted tasks as failed
+    with sqlite3.connect(db_path, timeout=30) as conn:
+        conn.execute("""
+            UPDATE writing_profiles
+            SET status = 'failed'
+            WHERE status = 'training'
+        """)
+
+        conn.execute("""
+            UPDATE generated
+            SET status = 'failed'
+            WHERE status = 'processing'
+        """)
 
     print("[QUEUE] GPU started", flush=True)
     print(f"[QUEUE] Database: {db_path}", flush=True)
@@ -240,7 +233,23 @@ def run_queue(db_path, stop_event=None):
                 )
 
                 try:
-                    mark_failed(task, db_path)
+                    if task["task_type"] == "training":
+                        table = "writing_profiles"
+                        active_status = "training"
+                    else:
+                        table = "generated"
+                        active_status = "processing"
+
+                    with sqlite3.connect(db_path, timeout=30) as conn:
+                        conn.execute(
+                            f"""
+                            UPDATE {table}
+                            SET status = 'failed'
+                            WHERE id = ?
+                            AND status = ?
+                            """,
+                            (task["id"], active_status)
+                        )
                 except Exception as db_error:
                     print(
                         f"[QUEUE] Failed to update status: "
