@@ -218,6 +218,20 @@ def run_queue(db_path, stop_event=None):
     if stop_event is None:
         stop_event = threading.Event()
 
+    # Mark interrupted tasks as failed
+    with sqlite3.connect(db_path, timeout=30) as conn:
+        conn.execute("""
+            UPDATE writing_profiles
+            SET status = 'failed'
+            WHERE status = 'training'
+        """)
+
+        conn.execute("""
+            UPDATE generated
+            SET status = 'failed'
+            WHERE status = 'processing'
+        """)
+
     print("[QUEUE] GPU started", flush=True)
     print(f"[QUEUE] Database: {db_path}", flush=True)
 
