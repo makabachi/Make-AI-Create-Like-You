@@ -191,27 +191,6 @@ def execute_task(task, db_path):
             flush=True
         )
 
-
-def mark_failed(task, db_path):
-    if task["task_type"] == "training":
-        table = "writing_profiles"
-        active_status = "training"
-    else:
-        table = "generated"
-        active_status = "processing"
-
-    with sqlite3.connect(db_path, timeout=30) as conn:
-        conn.execute(
-            f"""
-            UPDATE {table}
-            SET status = 'failed'
-            WHERE id = ?
-              AND status = ?
-            """,
-            (task["id"], active_status)
-        )
-
-
 def run_queue(db_path, stop_event=None):
     db_path = Path(db_path).resolve()
 
@@ -254,7 +233,23 @@ def run_queue(db_path, stop_event=None):
                 )
 
                 try:
-                    mark_failed(task, db_path)
+                    if task["task_type"] == "training":
+                        table = "writing_profiles"
+                        active_status = "training"
+                    else:
+                        table = "generated"
+                        active_status = "processing"
+
+                    with sqlite3.connect(db_path, timeout=30) as conn:
+                        conn.execute(
+                            f"""
+                            UPDATE {table}
+                            SET status = 'failed'
+                            WHERE id = ?
+                            AND status = ?
+                            """,
+                            (task["id"], active_status)
+                        )
                 except Exception as db_error:
                     print(
                         f"[QUEUE] Failed to update status: "
