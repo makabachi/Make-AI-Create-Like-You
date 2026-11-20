@@ -8,6 +8,8 @@ import re
 import math
 import sqlite3
 
+from models import Evaluator
+
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "uploads"
 
@@ -193,6 +195,17 @@ def main():
         print(
             "Training completed:",
             adapter_dir,
+            flush=True
+        )
+
+        analyzer = Evaluator()
+        df = analyzer.to_df(training_samples)
+
+        evaluation_dir = analyzer.fit_profile(df, profile_id, db_path=db_path)
+
+        print(
+            "Evaluation part 1 completed:",
+            evaluation_dir,
             flush=True
         )
 

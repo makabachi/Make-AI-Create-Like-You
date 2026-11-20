@@ -36,6 +36,7 @@ def init_db():
                 queued_at TIMESTAMP,
                 learning_rate REAL DEFAULT 0.0001,
                 epochs INTEGER DEFAULT 7,
+                evaluation TEXT,
 
                 FOREIGN KEY (user_id)
                     REFERENCES users(user_id)
@@ -56,6 +57,7 @@ def init_db():
 
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 queued_at TIMESTAMP,
+                evaluation_result TEXT,
 
                 FOREIGN KEY (user_id)
                     REFERENCES users(user_id)

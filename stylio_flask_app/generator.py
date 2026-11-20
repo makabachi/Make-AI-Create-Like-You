@@ -20,6 +20,7 @@ torch.backends.cuda.enable_mem_efficient_sdp(False)
 import sys
 import sqlite3
 from pathlib import Path
+from models import Evaluator
 
 def generate_text(model_name, adapter_path, prompt):
     supports_bf16 = torch.cuda.is_bf16_supported()
@@ -97,7 +98,8 @@ def main():
             SELECT
                 g.prompt,
                 p.adapter_path,
-                p.base_model
+                p.base_model,
+                g.profile_id
             FROM generated AS g
             JOIN writing_profiles AS p
                 ON g.profile_id = p.profile_id
@@ -113,8 +115,8 @@ def main():
         prompt = job["prompt"]
         adapter_path = job["adapter_path"]
         base_model = job["base_model"]
+        profile_id = job["profile_id"]
 
-        
         generated_text = generate_text(base_model, adapter_path, prompt)
 
         if not isinstance(generated_text, str):
@@ -126,6 +128,10 @@ def main():
 
         output_path = output_dir / f"{generated_id}.txt"
         output_path.write_text(generated_text, encoding="utf-8")
+
+        analyzer = Evaluator()
+
+        analyzer.evaluate(generated_text, profile_id, generated_id, db_path=db_path)
 
         # Mark job as ready
         conn.execute("""

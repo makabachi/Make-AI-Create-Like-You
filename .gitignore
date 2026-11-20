@@ -33,3 +33,4 @@ trained_adapters/
 generated_texts/
 generation_logs/
 queue_logs/
+evaluation_results/

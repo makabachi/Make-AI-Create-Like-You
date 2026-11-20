@@ -133,13 +133,16 @@ class Evaluator:
         self.shared_resources()
         self.sentiment_classifier =  pipeline("sentiment-analysis", model="textattack/bert-base-uncased-SST-2")
         self.sentiment_classifier.model.config.id2label # {0: Negative, 1: Positive}
+        self.scaler = StandardScaler()
+        self.minMaxScaler = MinMaxScaler()
 
 
     # extracts features and converts text to feature dataframe
     def to_df(self, data):
         
         features = []
-        for text in data["completion"]:
+        for sample in data:
+            text = sample["completion"]
             f = self.extract_features(text)
             if f:
                 features.append(f.values())
@@ -152,9 +155,9 @@ class Evaluator:
 
 
     # evaluates the similarity between user samples and the generated text, and saves the result in the generated table
-    def evaluate(self, generated_text, writing_profile_id):
+    def evaluate(self, generated_text, profile_id, generated_id, db_path=None):
         # load fitted model
-        loaded = joblib.load(f"gmm_{writing_profile_id}")
+        loaded = joblib.load(f"evaluation_results/gmm_{profile_id}")
         self.gmm = loaded["gmm"]
         threshold = loaded["threshold"]
         scaler = loaded["scaler"]
@@ -170,7 +173,7 @@ class Evaluator:
         # cosine similarity
         generated_scaled_mm = mm_scaler.transform(generated_df)
 
-        similarities = cosine_similarity(loaded["scaled_mm"], generated_scaled_mm)
+        similarities = cosine_similarity(loaded["mm_scaled"], generated_scaled_mm)
         cosine_score = similarities.mean()
 
         # gmm
@@ -185,28 +188,41 @@ class Evaluator:
                 "cosine_similarity" : float(cosine_score), 
                 "log_likelihood_score" : float(log_likelihood_score[0]), 
                 "below_threshold" : bool(log_likelihood_score[0] < threshold),  # True -> outlier, False -> generated text belongs to the user's distribution
-                "cluster label" : label[0],
+                "cluster label" : int(label[0]),
                 "cluster_probabilities" : probability[0].tolist(),
             }
         
-        # save evaluation result
-        conn = get_db()
+
+        # Save evaluation result
+        conn = sqlite3.connect(db_path, timeout=30) if db_path else get_db()
+
         try:
             cursor = conn.cursor()
-            cursor.execute("INSERT INTO generated (evaluation_result) VALUES (?)", json.dumps(result))
+
+            cursor.execute("""
+                UPDATE generated
+                SET evaluation_result = ?
+                WHERE generation_id = ?
+            """, (json.dumps(result), generated_id))
+
+            if cursor.rowcount == 0:
+                raise ValueError(f"Generation {generated_id} not found")
+
             conn.commit()
 
         except sqlite3.Error as e:
-            jsonify({"error" : str(e)})
+            print(f"Database error: {e}")
+            raise
 
         finally:
-            if conn: conn.close()
+            conn.close()
+
 
         return result
 
     
 
-    def fit_profile(self, feature_df, writing_profile_id, covariance_type="tied"):
+    def fit_profile(self, feature_df, profile_id, covariance_type="tied", db_path=None):
         if feature_df is None or len(feature_df) < 2:
             raise ValueError("Insufficient data.")
 
@@ -243,7 +259,7 @@ class Evaluator:
         mmScaled = mmScaler.transform(feature_df)
 
         # save the fitted model 
-        filepath = f"gmm_{writing_profile_id}"
+        filepath = f"evaluation_results/gmm_{profile_id}"
         joblib.dump(
             {
                 "gmm":gmm,
@@ -254,6 +270,34 @@ class Evaluator:
                 "mm_scaled" : mmScaled,
                 "df_columns" : feature_df.columns.tolist(),
             }, filepath)
+
+        
+        # Save evaluation result
+        conn = sqlite3.connect(db_path, timeout=30) if db_path else get_db()
+
+        try:
+            cursor = conn.cursor()
+
+            cursor.execute("""
+                UPDATE writing_profiles
+                SET evaluation = ?
+                WHERE profile_id = ?
+            """, (str(filepath), profile_id))
+
+            conn.commit()
+
+            if cursor.rowcount == 0:
+                raise ValueError(f"Profile {profile_id} not found")
+
+        except sqlite3.Error as e:
+            print(f"Database error: {e}")
+            raise
+
+        finally:
+            conn.close()
+
+        return filepath
+
         
 
 
@@ -273,30 +317,30 @@ class Evaluator:
         return np.mean(wordCountsList) if wordCountsList else 0
 
 
-    def type_token_ratio(sentences):
+    def type_token_ratio(self, sentences):
         wordsList = [word.lower() for word in nltk.word_tokenize(sentences)]
         if not wordsList: return 0
         unique = set(wordsList)
         return len(unique) / len(wordsList)
 
 
-    def stddev_sentence_length(sentences):
+    def stddev_sentence_length(self, sentences):
         sentenceList = nltk.sent_tokenize(sentences)
         temp = [len(s.split()) for s in sentenceList]
         return np.std(temp)
 
-    def stop_words_ratio(sentences):
+    def stop_words_ratio(self, sentences):
         wordsList = [word.lower() for word in nltk.word_tokenize(sentences)]
         count = sum(1 for word in wordsList if word in Evaluator.stopWordsSet)
         return count / len(wordsList)
 
-    def function_words_ratio(text):
+    def function_words_ratio(self, text):
         wordsList = nltk.word_tokenize(text)
         count = sum(1 for w in wordsList if w.lower() in Evaluator.functionWordsSet)
         return count / len(wordsList)
 
     #average number of unique POS tags in a sentence
-    def avg_pos(sentences):
+    def avg_pos(self, sentences):
         sent = nltk.sent_tokenize(sentences)
 
         count = []
@@ -309,7 +353,7 @@ class Evaluator:
         return np.mean(count) 
 
 
-    def pos_features(text):
+    def pos_features(self, text):
         words = nltk.word_tokenize(text)
         words =  [w for w in words if w.isalnum()]
         length = len(words)

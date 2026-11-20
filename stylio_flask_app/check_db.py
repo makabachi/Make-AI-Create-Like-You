@@ -7,7 +7,7 @@ conn.row_factory = sqlite3.Row
 
 profiles = conn.execute("""
     SELECT *
-    FROM generated
+    FROM writing_profiles
 """).fetchall()
 
 for profile in profiles:
