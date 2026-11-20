@@ -174,7 +174,7 @@ def main():
                 UPDATE writing_profiles
                 SET adapter_path = ?,
                     status = 'ready'
-                WHERE id = ?
+                WHERE profile_id = ?
                   AND job_id = ?
                   AND status = 'training'
                 """,
@@ -202,7 +202,7 @@ def main():
                 """
                 UPDATE writing_profiles
                 SET status = 'failed'
-                WHERE id = ?
+                WHERE profile_id = ?
                   AND job_id = ?
                   AND status = 'training'
                 """,

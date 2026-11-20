@@ -14,7 +14,7 @@ def init_db():
     with get_db() as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 email TEXT NOT NULL UNIQUE,
                 password_hash TEXT NOT NULL
             )
@@ -23,7 +23,7 @@ def init_db():
 # schema definition and other table creation logic ↓
         conn.execute("""
             CREATE TABLE IF NOT EXISTS writing_profiles (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                profile_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
                 name TEXT NOT NULL,
 
@@ -38,16 +38,16 @@ def init_db():
                 epochs INTEGER DEFAULT 7,
 
                 FOREIGN KEY (user_id)
-                    REFERENCES users(id)
+                    REFERENCES users(user_id)
                     ON DELETE CASCADE
             )
         """)
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS generated (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                generation_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
-                writingProfile_id INTEGER NOT NULL,
+                profile_id INTEGER NOT NULL,
 
                 prompt TEXT NOT NULL,
                 generated TEXT,
@@ -58,11 +58,11 @@ def init_db():
                 queued_at TIMESTAMP,
 
                 FOREIGN KEY (user_id)
-                    REFERENCES users(id)
+                    REFERENCES users(user_id)
                     ON DELETE CASCADE,
 
-                FOREIGN KEY (writingProfile_id)
-                    REFERENCES writing_profiles(id)
+                FOREIGN KEY (profile_id)
+                    REFERENCES writing_profiles(profile_id)
                     ON DELETE CASCADE
             )
         """)

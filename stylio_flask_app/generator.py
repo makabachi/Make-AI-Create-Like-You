@@ -100,9 +100,9 @@ def main():
                 p.base_model
             FROM generated AS g
             JOIN writing_profiles AS p
-                ON g.writingProfile_id = p.id
+                ON g.profile_id = p.profile_id
                 AND g.user_id = p.user_id
-            WHERE g.id = ?
+            WHERE g.generation_id = ?
               AND g.status = 'processing'
               AND p.status = 'ready'
         """, (generated_id,)).fetchone()
@@ -131,7 +131,7 @@ def main():
         conn.execute("""
             UPDATE generated
             SET generated = ?, status = 'ready'
-            WHERE id = ?
+            WHERE generation_id = ?
         """, (str(output_path.resolve()), generated_id))
 
         conn.commit()
@@ -140,7 +140,7 @@ def main():
         conn.execute("""
             UPDATE generated
             SET status = 'failed'
-            WHERE id = ?
+            WHERE generation_id = ?
               AND status = 'processing'
         """, (generated_id,))
         conn.commit()
