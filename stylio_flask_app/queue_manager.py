@@ -22,11 +22,11 @@ def get_next_task(db_path):
         conn.execute("BEGIN IMMEDIATE")
 
         task = conn.execute("""
-            SELECT task_type, id, queued_at
+            SELECT task_type, task_id, queued_at
             FROM (
                 SELECT
                     'training' AS task_type,
-                    id,
+                    profile_id AS task_id,
                     queued_at
                 FROM writing_profiles
                 WHERE status = 'queued'
@@ -35,7 +35,7 @@ def get_next_task(db_path):
 
                 SELECT
                     'generation' AS task_type,
-                    id,
+                    generation_id AS task_id,
                     queued_at
                 FROM generated
                 WHERE status = 'queued'
@@ -43,7 +43,7 @@ def get_next_task(db_path):
             ORDER BY
                 queued_at ASC,
                 task_type ASC,
-                id ASC
+                task_id ASC
             LIMIT 1
         """).fetchone()
 
@@ -58,16 +58,16 @@ def get_next_task(db_path):
             profile = conn.execute("""
                 SELECT job_id, learning_rate, epochs, adapter_path
                 FROM writing_profiles
-                WHERE id = ?
-            """, (task["id"],)).fetchone()
+                WHERE profile_id = ?
+            """, (task["task_id"],)).fetchone()
 
 
             if profile is None or not profile["job_id"]:
                 conn.execute("""
                     UPDATE writing_profiles
                     SET status = 'failed'
-                    WHERE id = ?
-                """, (task["id"],))
+                    WHERE profile_id = ?
+                    """, (task["task_id"],))
 
                 conn.commit()
                 return None
@@ -80,17 +80,17 @@ def get_next_task(db_path):
             conn.execute("""
                 UPDATE writing_profiles
                 SET status = 'training'
-                WHERE id = ?
+                WHERE profile_id = ?
                   AND status = 'queued'
-            """, (task["id"],))
+                """, (task["task_id"],))
 
         else:
             conn.execute("""
                 UPDATE generated
                 SET status = 'processing'
-                WHERE id = ?
+                WHERE generation_id = ?
                   AND status = 'queued'
-            """, (task["id"],))
+                """, (task["task_id"],))
 
         conn.commit()
         return task
@@ -105,7 +105,7 @@ def get_next_task(db_path):
 
 def execute_task(task, db_path):
     task_type = task["task_type"]
-    task_id = task["id"]
+    task_id = task["task_id"]
 
     if task_type == "training":
 
@@ -122,6 +122,7 @@ def execute_task(task, db_path):
 
         table = "writing_profiles"
         active_status = "training"
+        primary_key = "profile_id"
 
     else:
 
@@ -134,6 +135,7 @@ def execute_task(task, db_path):
 
         table = "generated"
         active_status = "processing"
+        primary_key = "generation_id"
 
     log_dir = BASE_DIR / "queue_logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -157,7 +159,7 @@ def execute_task(task, db_path):
 
     with sqlite3.connect(db_path, timeout=30) as conn:
         row = conn.execute(
-            f"SELECT status FROM {table} WHERE id = ?",
+            f"SELECT status FROM {table} WHERE {primary_key} = ?",
             (task_id,)
         ).fetchone()
 
@@ -179,7 +181,7 @@ def execute_task(task, db_path):
             f"""
             UPDATE {table}
             SET status = 'failed'
-            WHERE id = ?
+            WHERE {primary_key} = ?
               AND status = ?
             """,
             (task_id, active_status)
@@ -236,19 +238,21 @@ def run_queue(db_path, stop_event=None):
                     if task["task_type"] == "training":
                         table = "writing_profiles"
                         active_status = "training"
+                        primary_key = "profile_id"
                     else:
                         table = "generated"
                         active_status = "processing"
+                        primary_key = "generation_id"
 
                     with sqlite3.connect(db_path, timeout=30) as conn:
                         conn.execute(
                             f"""
                             UPDATE {table}
                             SET status = 'failed'
-                            WHERE id = ?
+                            WHERE {primary_key} = ?
                             AND status = ?
                             """,
-                            (task["id"], active_status)
+                            (task["task_id"], active_status)
                         )
                 except Exception as db_error:
                     print(

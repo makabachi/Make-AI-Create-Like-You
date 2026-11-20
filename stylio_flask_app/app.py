@@ -159,7 +159,7 @@ def delete_account():
             
             conn.execute("DELETE FROM writing_profiles WHERE user_id = ?", (user.id,))
             conn.execute("DELETE FROM generated WHERE user_id = ?", (user.id,))
-            conn.execute("DELETE FROM users WHERE id = ? AND email = ? ",
+            conn.execute("DELETE FROM users WHERE user_id = ? AND email = ? ",
                                 (user.id, user.email,))
     
         logout_user()
@@ -178,9 +178,9 @@ def train(profile_id):
     with get_db() as conn:
         profile = conn.execute(
             """
-            SELECT id, status, adapter_path, base_model
+            SELECT profile_id, status, adapter_path, base_model
             FROM writing_profiles
-            WHERE id = ? AND user_id = ?
+            WHERE profile_id = ? AND user_id = ?
             """,
             (profile_id, current_user.id)
         ).fetchone()
@@ -250,7 +250,7 @@ def train(profile_id):
                 queued_at = STRFTIME('%Y-%m-%d %H:%M:%f', 'now'),
                 learning_rate = ?,
                 epochs = ?
-            WHERE id = ?
+            WHERE profile_id = ?
             AND user_id = ?
             AND status NOT IN ('queued', 'training')
             """,
@@ -293,9 +293,9 @@ def generate():
     # Find the saved writing profile
     with get_db() as conn:
         profile = conn.execute("""
-            SELECT id, adapter_path, base_model, status
+            SELECT profile_id, adapter_path, base_model, status
             FROM writing_profiles
-            WHERE id = ? AND user_id = ?
+            WHERE profile_id = ? AND user_id = ?
         """, (profile_id, current_user.id)).fetchone()
 
         if profile is None:
@@ -313,7 +313,7 @@ def generate():
         # Create generation record
         cursor = conn.execute("""
             INSERT INTO generated
-                (user_id, writingProfile_id, prompt, status, queued_at)
+                (user_id, profile_id, prompt, status, queued_at)
             VALUES (?, ?, ?, 'queued', STRFTIME('%Y-%m-%d %H:%M:%f', 'now'))
         """, (current_user.id, profile_id, prompt))
 
@@ -358,7 +358,7 @@ def deleteWritingProfile():
             return jsonify({"error": "No IDs provided for deletion"}), 400
         
         placeholder = ','.join(['?'] * len(deleteIDs))
-        query = f"DELETE FROM writing_profiles WHERE id IN ({placeholder})"
+        query = f"DELETE FROM writing_profiles WHERE profile_id IN ({placeholder})"
 
         with get_db() as conn:
             conn.execute(query, deleteIDs)
