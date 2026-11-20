@@ -110,7 +110,8 @@
       {% if current_user.is_authenticated %} {% if profiles %}
 
       <ul>
-        {% for profile in profiles %}
+        {% for profile in profiles if profile.status == 'ready' %} {% if
+        profile.status == 'ready' %}
         <div class="reuseProfile-item">
           <input
             type="radio"
@@ -120,7 +121,7 @@
           /><label for="">{{ profile.name }}</label>
         </div>
         <br />
-        {% endfor %}
+        {% endif %} {% endfor %}
       </ul>
 
       {% else %}

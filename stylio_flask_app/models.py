@@ -1,3 +1,7 @@
+import json
+import sqlite3
+
+from flask import jsonify
 from flask_login import UserMixin
 from db import get_db
 from datetime import date
@@ -11,9 +15,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.mixture import GaussianMixture
 import numpy as np
-import torch
-from torch import nn
+from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import MinMaxScaler
+import joblib
 
 
 class User(UserMixin):
@@ -62,7 +66,7 @@ class WritingProfile:
 
 
 class Generated:
-    def __init__(self, id, user_id, writingProfile_id, prompt, generated_path, status, created_at):
+    def __init__(self, id, user_id, writingProfile_id, prompt, generated_path, status, created_at, evaluation_result):
         self.id = id
         self.user_id = user_id
         self.writingProfile_id = writingProfile_id
@@ -70,6 +74,7 @@ class Generated:
         self.generated_path = generated_path
         self.status = status
         self.created_at = created_at
+        self.evaluation_result = evaluation_result
 
     def get_forDashboard(uid):
         conn = get_db()
@@ -79,10 +84,10 @@ class Generated:
 
     def get_byID(genID, uid):
         conn = get_db()
-        row = conn.execute("SELECT id, user_id, writingProfile_id, prompt, generated, status, created_at FROM generated WHERE id = ? AND user_id = ?", (genID, uid, )).fetchone()
+        row = conn.execute("SELECT id, user_id, writingProfile_id, prompt, generated, status, created_at, evaluation_result FROM generated WHERE id = ? AND user_id = ?", (genID, uid, )).fetchone()
         if not row: return None
 
-        return Generated(row['id'], row['user_id'], row['writingProfile_id'], row['prompt'], row['generated'], row['status'], row['created_at'])
+        return Generated(row['id'], row['user_id'], row['writingProfile_id'], row['prompt'], row['generated'], row['status'], row['created_at'], row['evaluation_result'])
         
 
     def get_generatedText(self):
@@ -102,31 +107,28 @@ class Evaluator:
     functionWordsSet = None
 
     @classmethod
-    def shared_resources():
+    def shared_resources(cls):
         try:
-            if Evaluator.stopWordsSet is None:
+            if cls.stopWordsSet is None:
                 with open("eval_resources/StopWords_Generic.txt", "r",encoding="utf-8") as file:
                     Evaluator.stopWordsSet = set(w.lower() for w in file.read().split())
         except Exception as e:
             print(e)
-            Evaluator.stopWordsSet = set()
+            cls.stopWordsSet = set()
 
         try:
-            if Evaluator.functionWordsSet is None:
+            if cls.functionWordsSet is None:
                 with open('eval_resources/functionWords.txt', "r", encoding="utf-8") as file:
-                    Evaluator.functionWordsSet = set(file.read().lower().split())
+                    cls.functionWordsSet = set(file.read().lower().split())
         except Exception as e:
             print(e)
-            Evaluator.functionWordsSet = set()
+            cls.functionWordsSet = set()
 
 
 
-    def __init__(self, n_components, random_state=42):
-        self.n_components = n_components
+    def __init__(self, random_state=42):
         self.random_state = random_state
         self.shared_resources()
-        self.scaler = StandardScaler()
-        self.minMaxScaler = MinMaxScaler()
         self.sentiment_classifier =  pipeline("sentiment-analysis", model="textattack/bert-base-uncased-SST-2")
         self.sentiment_classifier.model.config.id2label # {0: Negative, 1: Positive}
 
@@ -146,60 +148,78 @@ class Evaluator:
 
         return pd.DataFrame(features, columns=names)
 
-    def evaluate(self, generated_text):
+
+    # evaluates the similarity between user samples and the generated text, and saves the result in the generated table
+    def evaluate(self, generated_text, writing_profile_id):
+        # load fitted model
+        loaded = joblib.load(f"gmm_{writing_profile_id}")
+        self.gmm = loaded["gmm"]
+        threshold = loaded["threshold"]
+        scaler = loaded["scaler"]
+        pca_scaler = loaded["pca"]
+        mm_scaler = loaded["minmax"]
+
         if not hasattr(self, "gmm") or self.gmm is None:
             raise RuntimeError("Evaluator model has not been fitted.")
-        
+
         gen_features = self.extract_features(generated_text)
-        generated_df = pd.DataFrame(gen_features.values(), columns=gen_features.keys())
+        generated_df = pd.DataFrame([gen_features], columns=loaded["df_columns"])
 
         # cosine similarity
-        X_scaled_mm = self.minMaxScaler.transform(self.df)
-        generated_scaled_mm = self.minMaxScaler.transform(generated_df)
+        generated_scaled_mm = mm_scaler.transform(generated_df)
 
-        c = torch.tensor(X_scaled_mm.mean(axis=0), dtype=torch.float32)
-        generated_tensor = torch.tensor(generated_scaled_mm, dtype=torch.float32)
-
-        cosine_score = nn.functional.cosine_similarity(c.unsqueeze(0), generated_tensor)
-
+        similarities = cosine_similarity(loaded["scaled_mm"], generated_scaled_mm)
+        cosine_score = similarities.mean()
 
         # gmm
-        X_generated_scaled = self.scaler.transform(generated_df)
-        X_generated_pca = self.pca.transform(X_generated_scaled)
+        X_generated_scaled = scaler.transform(generated_df)
+        X_generated_pca = pca_scaler.transform(X_generated_scaled)
 
         probability = self.gmm.predict_proba(X_generated_pca)
         label = self.gmm.predict(X_generated_pca)
         log_likelihood_score = self.gmm.score_samples(X_generated_pca)
 
-        return {
-                "cosine_similarity" : cosine_score, 
-                "log_likelihood_score" : log_likelihood_score, 
-                "below_threshold" : log_likelihood_score < self.threshold5,  # True -> outlier, False -> generated text belongs to the user's distribution
-                "cluster label" : label,
-                "cluster_probabilities" : probability,
-               
+        result = {
+                "cosine_similarity" : float(cosine_score), 
+                "log_likelihood_score" : float(log_likelihood_score[0]), 
+                "below_threshold" : bool(log_likelihood_score[0] < threshold),  # True -> outlier, False -> generated text belongs to the user's distribution
+                "cluster label" : label[0],
+                "cluster_probabilities" : probability[0].tolist(),
             }
+        
+        # save evaluation result
+        conn = get_db()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("INSERT INTO generated (evaluation_result) VALUES (?)", json.dumps(result))
+            conn.commit()
 
+        except sqlite3.Error as e:
+            jsonify({"error" : str(e)})
 
-    def fit_profile(self, feature_df, covariance_type="tied"):
+        finally:
+            if conn: conn.close()
+
+        return result
+
+    
+
+    def fit_profile(self, feature_df, writing_profile_id, covariance_type="tied"):
         if feature_df is None or len(feature_df) < 2:
             raise ValueError("Insufficient data.")
 
-        self.df = feature_df
-        self.covariance_type = covariance_type
-
-        self.X_scaled = self.scaler.fit_transform(self.df)
+        X_scaled = self.scaler.fit_transform(feature_df)
 
         self.pca = PCA(n_components=2)
 
-        X = self.pca.fit_transform(self.X_scaled) # with PCA 
+        X = self.pca.fit_transform(X_scaled) # with PCA 
         # X = self.X_scaled  # without PCA
 
         # determine n_components
         bic = np.inf # smaller bic the better
         if (len(X) >= 2):
             for c in range(2, len(X) + 1):
-                gmm = GaussianMixture(n_components=c, covariance_type=self.covariance_type, random_state=self.random_state, reg_covar=1e-5)
+                gmm = GaussianMixture(n_components=c, covariance_type=covariance_type, random_state=self.random_state, reg_covar=1e-5)
                 gmm.fit(X)
                 bic_temp = gmm.bic(X)
                 if bic > bic_temp:
@@ -210,19 +230,32 @@ class Evaluator:
             print("Provide more samples")
 
         
-        self.gmm = GaussianMixture(n_components=self.n_components, covariance_type=self.covariance_type, random_state=self.random_state, reg_covar=1e-5)
-        self.gmm.fit(X)
+        gmm = GaussianMixture(n_components=self.n_components, covariance_type=covariance_type, random_state=self.random_state, reg_covar=1e-5)
+        gmm.fit(X)
 
-        self.scores = self.gmm.score_samples(X)
-        self.threshold5 = np.percentile(self.scores, 5)
+        scores = gmm.score_samples(X)
+        threshold = np.percentile(scores, 5)
 
         # fit for cosine similarity
-        self.minMaxScaler.fit(self.df)
+        mmScaler = self.minMaxScaler.fit(feature_df)
+        mmScaled = mmScaler.transform(feature_df)
 
-        return self
+        # save the fitted model 
+        filepath = f"gmm_{writing_profile_id}"
+        joblib.dump(
+            {
+                "gmm":gmm,
+                "threshold" : threshold,
+                "scaler" : self.scaler,
+                "pca" : self.pca,
+                "minmax" : mmScaler,
+                "mm_scaled" : mmScaled,
+                "df_columns" : feature_df.columns.tolist(),
+            }, filepath)
+        
 
 
-    # helper methods 
+    # helper methods used in extract_features()
     
     def sentence_count(sentences):
         return len(nltk.sent_tokenize(sentences))
@@ -235,7 +268,7 @@ class Evaluator:
 
     def avg_sentence_length(self, sentences):
         wordCountsList = self.word_count_perSentence(sentences)
-        return np.mean(wordCountsList) if not wordCountsList else 0
+        return np.mean(wordCountsList) if wordCountsList else 0
 
 
     def type_token_ratio(sentences):
@@ -351,6 +384,6 @@ class Evaluator:
         }
 
         features.update(self.pos_features(text))
-
+        
         return features
 
