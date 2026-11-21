@@ -3,8 +3,17 @@
 
 <div class="container">
   <form action="" id="homePageForm">
-    <p class="txtarea-title">Writing Style Analysis</p>
-    <br />
+    <div class="form-title">
+      <h3 style="font-size: larger; color: #326080">Writing Style Analysis</h3>
+      <div id="retrainModeSubtitle">[ Retrain Mode ]</div>
+
+      {% if current_user.is_authenticated %} {% if profiles %}
+      <button type="button" id="retrainBtn" class="retrainBtn transparentBtn">
+        Retrain >>
+      </button>
+      {% endif %} {% endif %}
+    </div>
+
     <div class="writingStyleRadio">
       <label>
         <input
@@ -16,6 +25,7 @@
         />
         Upload files (.docx, .txt) or directly input in the textbox </label
       ><br />
+      {% if current_user.is_authenticated %} {% if profiles %}
       <label id="radio-reuseProfileContainer">
         <input
           type="radio"
@@ -25,6 +35,7 @@
         />
         <span>Reuse saved writing styles</span>
       </label>
+      {% endif %} {% endif %}
     </div>
     <br />
 
@@ -108,10 +119,13 @@
 
     <div id="reuseProfile">
       {% if current_user.is_authenticated %} {% if profiles %}
-
       <ul>
+        <p id="reuseProfileContainerHeader">
+          Select a writing profile from below
+        </p>
         {% for profile in profiles if profile.status == 'ready' %} {% if
         profile.status == 'ready' %}
+
         <div class="reuseProfile-item">
           <input
             type="radio"
@@ -147,8 +161,6 @@
       <span>Only analyze writing style</span>
     </label>
 
-    <br />
-
     <div class="prompt-container">
       <label for="prompt" class="txtarea-title">Prompt</label><br />
 
@@ -164,7 +176,9 @@
       ></textarea>
     </div>
 
-    <input type="submit" value="Submit" class="btn" id="submitBtn" />
+    <div style="margin-top: 15px">
+      <input type="submit" value="Submit" class="btn" id="submitBtn" />
+    </div>
   </form>
 </div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

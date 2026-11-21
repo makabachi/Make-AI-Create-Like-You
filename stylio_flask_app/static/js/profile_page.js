@@ -112,19 +112,46 @@ if (historyLinks) {
   historyLinks.forEach((element) => {
     element.addEventListener("click", async (event) => {
       event.preventDefault();
+      const eval_container = document.getElementById(
+        "evaluation-result-container",
+      );
+      if (eval_container) {
+        eval_container.style.display = "none";
+      }
+
       try {
         const url = `/api/profile/${element.id}`;
         const response = await fetch(url);
         if (!response.ok) {
-          alert("Failed to retrieve generated text");
+          const data = await response.json();
+          alert(data.error || "Failed to retrieve generated text");
           return;
         }
 
         const data = await response.json();
         const box = document.getElementById("generatedText");
+
         if (box) {
-          box.innerText = data.text || "No text found";
+          txt = data.text;
+
+          if (txt && txt !== "No data generated") {
+            box.innerText = txt;
+
+            if (data.evaluation_result) {
+              const below_threshold = JSON.parse(
+                data.evaluation_result,
+              ).below_threshold;
+              const eval_result = document.getElementById("evaluation-result");
+              eval_result.innerText = below_threshold
+                ? "Low Style Match"
+                : "Matches Writing Style";
+              eval_container.style.display = "block";
+            }
+          }
+        } else {
+          box.innerText = "No text found";
         }
+
         const prompt = document.getElementById("generatedText-tab-prompt");
         if (prompt) {
           prompt.innerText = data.prompt || "History";

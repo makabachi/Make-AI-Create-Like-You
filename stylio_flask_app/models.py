@@ -95,12 +95,9 @@ class Generated:
     def get_generatedText(self):
         if self.generated_path is None:
             return None
-        try:
-            with open(self.generated_path, 'r', encoding="utf-8") as f:
+        
+        with open(self.generated_path, 'r', encoding="utf-8") as f:
                 return f.read()
-        except FileNotFoundError:
-            return "Generated file not found"
-
 
 
 

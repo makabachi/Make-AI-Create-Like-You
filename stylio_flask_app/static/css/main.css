@@ -1,24 +1,29 @@
 /* main.html */
-body {
-  /* font-family: inherit;
-  color: #2c4854;
-  height: 100%;
-  width: 100%;
-  background-color: #326080; */
-  background-color: #f8fafc;
+* {
   margin: 0;
+  padding: 0;
+  scrollbar-width: none;
 }
+body {
+  background-color: #f8fafc;
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: auto;
+}
+
 main {
   padding: 0 !important;
 }
 .container {
   display: flex;
   flex-direction: column;
-  min-height: auto;
+  min-height: 100vh;
   background-color: #f8fafc;
+  overflow: visible;
+  padding-bottom: 50px;
 }
 .subtitleOuterContainer {
-  width: 100vw;
+  width: 100%;
   background: #326080;
   background: linear-gradient(
     180deg,
@@ -26,7 +31,7 @@ main {
     rgba(248, 250, 252, 1) 100%
   );
 
-  padding: 3rem 1rem 5rem 2rem;
+  padding: 3rem 0rem 5rem 2rem;
   color: #f8fafc;
 }
 .subtitleInnerContent {

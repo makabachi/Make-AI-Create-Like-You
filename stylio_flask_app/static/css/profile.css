@@ -110,10 +110,14 @@
 .history-link {
   text-decoration: none;
   width: 75%;
+  font-weight: bolder;
+  color: black;
 }
 
 .history-disabledlink {
   width: 75%;
+  text-decoration: line-through;
+  color: grey;
 }
 
 .history-link:hover {
@@ -177,4 +181,14 @@
 }
 #checkIcon {
   display: none;
+}
+
+#evaluation-result-container {
+  display: none;
+  margin-top: 10px;
+  padding-left: 5px;
+}
+
+#evaluation-result {
+  padding-left: 7px;
 }

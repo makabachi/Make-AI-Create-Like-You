@@ -51,7 +51,7 @@ main {
   flex-direction: column;
   justify-content: flex-start;
   align-items: center;
-  padding: 3rem 10px 5rem 10px;
+  padding: 3rem 10px 5.5rem 10px;
 }
 
 .btn {
@@ -68,6 +68,13 @@ main {
 .btn:hover {
   color: white;
   background-color: #38505c;
+}
+
+.form-title {
+  display: flex;
+  width: 100%;
+  margin-bottom: 10px;
+  text-align: center;
 }
 
 #fileListContainer {
@@ -129,10 +136,6 @@ textarea {
   resize: vertical;
 }
 
-.txtarea-title {
-  font-size: 1.2rem;
-}
-
 .txtarea-subtitle {
   font-size: 0.9rem;
   margin: 10px 0;
@@ -149,7 +152,7 @@ textarea {
   justify-content: center;
   align-items: flex-end;
   flex-direction: column;
-  margin-top: 10px;
+  margin: 10px 0px;
 }
 
 .textarea-innerContainer {
@@ -191,7 +194,7 @@ textarea {
 }
 
 .prompt-checkbox {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   display: inline-block;
 }
 .prompt-checkbox span {
@@ -204,7 +207,6 @@ input[type="checkbox"] {
 }
 
 .prompt-container {
-  margin-bottom: 15px;
 }
 
 .newProfileSettings {
@@ -226,6 +228,24 @@ input[type="checkbox"] {
   margin-right: 10px;
   border: none;
   border-bottom: solid 1px lightgrey;
+}
+
+.retrainBtn {
+  font-size: 0.8rem;
+  margin-left: auto;
+  width: fit-content;
+}
+
+#retrainModeSubtitle {
+  display: none;
+  color: #326080;
+  margin: auto 0px auto 1rem;
+  font-style: italic;
+}
+
+#reuseProfileContainerHeader {
+  font-size: 0.8rem;
+  margin-bottom: 0.5rem;
 }
 
 /* footer */

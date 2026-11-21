@@ -336,12 +336,15 @@ def getGeneratedText(generated_id):
 
         text = item.get_generatedText()
         
-        if item.prompt and text:
-            return jsonify({"prompt":item.prompt,"text" : text}), 200
+        if item.prompt and text and item.evaluation_result:
+            return jsonify({"prompt":item.prompt,"text" : text, "evaluation_result": item.evaluation_result}), 200
         elif item.prompt:
             return jsonify({"prompt":item.prompt,"text" : "No data generated"}), 200
         else:
             return jsonify({"text" : "No data generated"}), 200
+
+    except FileNotFoundError:
+        return jsonify({"error":"Generated file not found"}), 404
                 
     except Exception as e:
         print(e)
