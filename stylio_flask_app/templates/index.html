@@ -151,17 +151,7 @@
       {% endif %}
     </div>
 
-    <label
-      for="prompt-checkbox"
-      id="prompt-checkboxContainer"
-      class="prompt-checkbox"
-    >
-      <input type="checkbox" id="prompt-checkbox" />
-
-      <span>Only analyze writing style</span>
-    </label>
-
-    <div class="prompt-container">
+    <div class="prompt-container" style="display: none">
       <label for="prompt" class="txtarea-title">Prompt</label><br />
 
       <p class="txtarea-subtitle">Describe the content you want to generate.</p>
@@ -172,7 +162,6 @@
         rows="5"
         cols="100"
         class="txtarea"
-        required
       ></textarea>
     </div>
 

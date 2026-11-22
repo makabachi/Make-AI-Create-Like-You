@@ -6,6 +6,7 @@ const profileRadio = document.querySelectorAll(
 );
 
 const promptContainer = document.querySelector(".prompt-container");
+const promptTextarea = document.getElementById("prompt");
 
 const retrainBtn = document.getElementById("retrainBtn");
 let isRetrain = false;
@@ -19,10 +20,13 @@ function updateLayout() {
   if (isRetrain) {
     document.querySelector(".writingStyleRadio").style.display = "none";
     document.querySelector(".profile-name-container").style.display = "none";
-    document.getElementById("prompt-checkboxContainer").style.display = "none";
-    document.querySelector(".prompt-container").style.display = "none";
+
     newProfileField.style.display = "block";
     reuseProfileField.style.display = "block";
+
+    promptContainer.style.display = "none";
+    promptTextarea.required = false;
+
     document.getElementById("retrainModeSubtitle").style.display = "block";
     retrainBtn.innerText = "Train >>";
     homePageForm.dataset.mode = "retrain";
@@ -31,17 +35,18 @@ function updateLayout() {
 
   document.querySelector(".writingStyleRadio").style.display = "block";
   document.querySelector(".profile-name-container").style.display = "block";
-  retrainBtn.innerText = "Retrain >>";
+
+  if (retrainBtn) retrainBtn.innerText = "Retrain >>";
+
   homePageForm.dataset.mode = "";
   document.getElementById("retrainModeSubtitle").style.display = "none";
 
   newProfileField.style.display = isNew ? "block" : "none";
   reuseProfileField.style.display = isNew ? "none" : "block";
-  document.getElementById("prompt-checkboxContainer").style.display = isNew
-    ? "block"
-    : "none";
-  document.querySelector(".prompt-container").style.display =
-    promptCheckbox.checked ? "none" : "block";
+
+  // Show prompt only when reusing a saved profile
+  promptContainer.style.display = isNew ? "none" : "block";
+  promptTextarea.required = !isNew;
 }
 
 if (retrainBtn) {
@@ -55,14 +60,7 @@ if (retrainBtn) {
 }
 
 profileRadio.forEach((radio) => {
-  radio.addEventListener("change", (event) => {
-    if (radio.value === "reuse") {
-      promptCheckbox.checked = false;
-      promptTextarea.required = true;
-      document.getElementById("radio-reuseProfile").disabled = false;
-      document.getElementById("radio-reuseProfileContainer").style.color =
-        "#494949";
-    }
+  radio.addEventListener("change", () => {
     updateLayout();
   });
 });
@@ -85,25 +83,6 @@ async function createWritingProfile(name) {
 
   return result.profile_id;
 }
-
-// Prompt checkbox
-const promptCheckbox = document.getElementById("prompt-checkbox");
-const promptTextarea = document.getElementById("prompt");
-promptCheckbox.addEventListener("change", () => {
-  const isChecked = promptCheckbox.checked;
-
-  if (!isRetrain) {
-    promptContainer.style.display = isChecked ? "none" : "block";
-    document.querySelector(".prompt-checkbox").style.marginBottom = isChecked
-      ? "0"
-      : "10px";
-    document.getElementById("radio-reuseProfile").disabled = isChecked;
-    document.getElementById("radio-reuseProfileContainer").style.color =
-      isChecked ? "rgba(0,0,0,0.3)" : "#494949";
-    promptTextarea.required = !isChecked;
-  }
-  updateLayout();
-});
 
 // displaying uploaded files
 const fileListContainer = document.getElementById("fileListContainer");
@@ -263,18 +242,24 @@ if (homePageForm) {
     const prompt = document.getElementById("prompt");
     let url_for;
 
-    if (isRetrain || promptCheckbox.checked) {
+    if (isRetrain || selectedRadio?.value === "new") {
+      // Train new profile or retrain existing profile
       const learningRate = document.getElementById("learningRate").value;
       const epochs = document.getElementById("epochs").value;
       data.append("learning_rate", learningRate);
       data.append("epochs", epochs);
       url_for = `/api/profiles/${profileId}/train`;
-    } else {
+
+    } else if (selectedRadio?.value === "reuse") {
+      // Generate using existing profile
+      const prompt = promptTextarea.value.trim();
+
       if (!prompt) {
         alert("Please enter a prompt");
         return;
       }
-      data.append("prompt", prompt.value.trim());
+
+      data.append("prompt", prompt);
       data.append("profile_id", profileId);
       url_for = "/api/generate";
     }
@@ -305,3 +290,5 @@ if (homePageForm) {
     }
   });
 }
+
+updateLayout();
