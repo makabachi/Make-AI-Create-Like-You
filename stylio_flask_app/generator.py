@@ -3,19 +3,31 @@ import os
 import torch
 
 # Physical GPU 1 = RX 9070 XT
-os.environ["HIP_VISIBLE_DEVICES"] = "1"
-os.environ["HF_HUB_DISABLE_XET"] = "1"
+#os.environ["HIP_VISIBLE_DEVICES"] = "1"
+#os.environ["HF_HUB_DISABLE_XET"] = "1"
 
-print("GPU count:", torch.cuda.device_count())
-print("GPU:", torch.cuda.get_device_name(0))
+print("GPU available:", torch.cuda.is_available())
 
+if torch.cuda.is_available():
+    print("GPU:", torch.cuda.get_device_name(0))
+else:
+    print("No compatible GPU detected by PyTorch")
+
+if torch.cuda.is_available():
+    device = "cuda"
+elif torch.backends.mps.is_available():
+    device = "mps"
+else:
+    device = "cpu"
+
+print(f"Using device: {device}", flush=True)
 
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from peft import PeftModel
 
 #optinal. I use it because I want to use my amd gpu. Otherwise it will get error
-torch.backends.cuda.enable_flash_sdp(False)
-torch.backends.cuda.enable_mem_efficient_sdp(False)
+#torch.backends.cuda.enable_flash_sdp(False)
+#torch.backends.cuda.enable_mem_efficient_sdp(False)
 
 import sys
 import sqlite3

@@ -158,7 +158,7 @@ def main():
 
     try:
         # Run your existing LoRA training
-        adapter_path = train_model(training_samples, job_id, learning_rate, epochs, previous_adapter)
+        adapter_path, base_model = train_model(training_samples, job_id, learning_rate, epochs, previous_adapter)
         adapter_dir = Path(adapter_path).resolve()
 
         # Verify that the adapter was saved successfully
@@ -175,13 +175,15 @@ def main():
                 """
                 UPDATE writing_profiles
                 SET adapter_path = ?,
-                    status = 'ready'
+                    status = 'ready',
+                    base_model = ?
                 WHERE profile_id = ?
                   AND job_id = ?
                   AND status = 'training'
                 """,
                 (
                     str(adapter_dir),
+                    str(base_model),
                     profile_id,
                     job_id
                 )

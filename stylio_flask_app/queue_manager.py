@@ -3,13 +3,14 @@ import sqlite3
 import subprocess
 import threading
 import shutil
+import sys
 
 from pathlib import Path
 
 
 BASE_DIR = Path(__file__).resolve().parent
 
-PYTHON_PATH = (r"C:\Users\maka maka\qwen-rocm\Scripts\python.exe")
+PYTHON_PATH = sys.executable
 
 POLL_INTERVAL = 2
 
@@ -260,7 +261,7 @@ def run_queue(db_path, stop_event=None):
                         f"{db_error}",
                         flush=True
                     )
-                # clean uploaded data
+            # clean uploaded data
             finally:
                 if task["task_type"] == "training":
                     job_id = task["job_id"]
