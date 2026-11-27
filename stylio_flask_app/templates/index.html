@@ -4,7 +4,7 @@
 <div class="container">
   <form action="" id="homePageForm">
     <div class="form-title">
-      <h3 style="font-size: larger; color: #326080">Writing Style Analysis</h3>
+      <h2 style="color: #326080">Writing Style Generator</h2>
       <div id="retrainModeSubtitle">[ Retrain Mode ]</div>
 
       {% if current_user.is_authenticated %} {% if profiles %}
@@ -23,7 +23,7 @@
           value="new"
           checked
         />
-        Upload files (.docx, .txt) or directly input in the textbox </label
+        Train a new writing style </label
       ><br />
       {% if current_user.is_authenticated %} {% if profiles %}
       <label id="radio-reuseProfileContainer">
@@ -33,48 +33,25 @@
           id="radio-reuseProfile"
           value="reuse"
         />
-        <span>Reuse saved writing styles</span>
+        <span>Generate with saved style</span>
       </label>
       {% endif %} {% endif %}
     </div>
-    <br />
+
+    <div id="linebreak">
+      <br />
+      <hr style="color: lightgrey" />
+      <br />
+    </div>
 
     <div id="newProfile">
-      <div class="newProfileSettings">
-        <div class="profile-name-container">
-          <label for="profileName">Writing Style Name</label>
-          <input
-            type="text"
-            id="profileName"
-            placeholder="e.g. Academic Writing"
-            maxlength="100"
-          />
-        </div>
-
-        <!-- training settings -->
-        <div id="trainingSettings">
-          <label for="learningRate">Learning Rate</label>
-          <select id="learningRate" name="learning_rate">
-            <option value="0.00001">0.00001 (Best)</option>
-            <option value="0.00005">0.00005 (Balanced)</option>
-            <option value="0.0001" selected>0.0001 (Default)</option>
-            <option value="0.0003">0.0003 (Faster)</option>
-          </select>
-
-          <label for="epochs">Number of Epochs</label>
-          <input
-            type="number"
-            id="epochs"
-            name="epochs"
-            value="7"
-            min="1"
-            max="20"
-            step="1"
-          />
-        </div>
-      </div>
       <!-- File upload -->
       <div class="file-container">
+        <p class="txtarea-title">Your writing samples</p>
+        <p class="txtarea-subtitle">
+          Upload files (.docx, .txt) or directly input in the textbox
+        </p>
+        <br />
         <label for="uploadFiles">Select Files</label>
         <input
           id="uploadFiles"
@@ -115,6 +92,56 @@
           +
         </button>
       </div>
+      <p class="txtarea-title">Settings</p>
+      <br />
+
+      <div class="newProfileSettings">
+        <div class="profile-name-container">
+          <label for="profileName">Writing Style Profile Name</label>
+          <input
+            type="text"
+            id="profileName"
+            placeholder="e.g. Academic Writing"
+            maxlength="100"
+          />
+        </div>
+
+        <!-- training settings -->
+        <div id="trainingSettings">
+          <label for="learningRate">Learning Rate</label>
+          <select id="learningRate" name="learning_rate">
+            <option value="0.00001">0.00001 (Best)</option>
+            <option value="0.00005">0.00005 (Balanced)</option>
+            <option value="0.0001" selected>0.0001 (Default)</option>
+            <option value="0.0003">0.0003 (Faster)</option>
+          </select>
+
+          <label for="epochs">Number of Epochs</label>
+          <input
+            type="number"
+            id="epochs"
+            name="epochs"
+            value="7"
+            min="1"
+            max="20"
+            step="1"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-container" style="display: none">
+      <label for="prompt" class="txtarea-title">Prompt</label><br />
+
+      <p class="txtarea-subtitle">Describe the content you want to generate.</p>
+
+      <textarea
+        name="prompt"
+        id="prompt"
+        rows="5"
+        cols="100"
+        class="txtarea"
+      ></textarea>
     </div>
 
     <div id="reuseProfile">
@@ -151,24 +178,29 @@
       {% endif %}
     </div>
 
-    <div class="prompt-container" style="display: none">
-      <label for="prompt" class="txtarea-title">Prompt</label><br />
-
-      <p class="txtarea-subtitle">Describe the content you want to generate.</p>
-
-      <textarea
-        name="prompt"
-        id="prompt"
-        rows="5"
-        cols="100"
-        class="txtarea"
-      ></textarea>
-    </div>
-
-    <div style="margin-top: 15px">
+    <div style="margin-top: 25px">
       <input type="submit" value="Submit" class="btn" id="submitBtn" />
     </div>
   </form>
+  <!-- modal -->
+  <div class="modal">
+    <div class="modal-container">
+      <div class="modal-box">
+        <button id="modal-close">&times;</button>
+        <div style="padding: 5px 20px 20px 25px">
+          <p id="modal-innerText" style="margin-bottom: 10px">Requesting ...</p>
+          <p id="modal-message" style="display: none">
+            For updates, Please check your<a
+              href="{{ url_for('main.profile_page') }}"
+              id="modal-link"
+            >
+              Profile page
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 

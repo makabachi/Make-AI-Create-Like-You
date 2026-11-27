@@ -23,11 +23,7 @@
   text-decoration: none;
   color: #f8fafc;
 }
-/* .navigation-subtitle {
-  font-family: "Anton", sans-serif;
-  margin-left: 1rem;
-  padding-top: 0.8rem;
-} */
+
 .navigation-bar-right {
   display: flex;
   margin-left: auto;
@@ -73,7 +69,7 @@ main {
 .form-title {
   display: flex;
   width: 100%;
-  margin-bottom: 10px;
+  margin-bottom: 25px;
   text-align: center;
 }
 
@@ -136,6 +132,12 @@ textarea {
   resize: vertical;
 }
 
+.txtarea-title {
+  font-size: 1.1rem;
+  color: #326080;
+  font-weight: bold;
+}
+
 .txtarea-subtitle {
   font-size: 0.9rem;
   margin: 10px 0;
@@ -145,6 +147,11 @@ textarea {
   padding: 0.5rem;
   color: #494949;
   max-width: 80vw;
+  font-size: 0.9rem;
+}
+
+.prompt-container .txtarea {
+  margin-bottom: 10px;
 }
 
 .textarea-container {
@@ -185,6 +192,7 @@ textarea {
   border-radius: 5px;
   border-style: solid;
   border-color: lightgrey;
+  margin-bottom: 15px;
 }
 
 .writingStyleRadio {
@@ -206,13 +214,9 @@ input[type="checkbox"] {
   vertical-align: middle;
 }
 
-.prompt-container {
-}
-
 .newProfileSettings {
   margin-bottom: 20px;
   font-size: 0.9rem;
-  padding-left: 5px;
 }
 
 #trainingSettings label {
@@ -223,6 +227,7 @@ input[type="checkbox"] {
 .newProfileSettings input[type="text"] {
   border: none;
   border-bottom: solid 1px lightgrey;
+  padding: 3px;
 }
 #trainingSettings select {
   margin-right: 10px;
@@ -248,6 +253,52 @@ input[type="checkbox"] {
   margin-bottom: 0.5rem;
 }
 
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 20%;
+}
+
+.modal-box {
+  background-color: #f8fafc;
+  width: 100%;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+}
+
+#modal-close {
+  cursor: pointer;
+  border: none;
+  background-color: transparent;
+  font-size: 1rem;
+  padding: 5px 0px 0px 10px;
+  margin-right: auto;
+}
+
+#modal-link {
+  text-decoration: none;
+  color: #326080;
+  cursor: pointer;
+}
+#modal-link:hover {
+  text-decoration: underline;
+}
+
 /* footer */
 .footer {
   background-color: #326080;
@@ -256,6 +307,7 @@ input[type="checkbox"] {
   margin-top: 5%;
   height: 4rem;
   position: fixed;
+  z-index: 1;
   left: 0;
   bottom: 0;
   display: flex;

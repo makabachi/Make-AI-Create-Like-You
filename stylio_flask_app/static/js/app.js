@@ -20,6 +20,7 @@ function updateLayout() {
   if (isRetrain) {
     document.querySelector(".writingStyleRadio").style.display = "none";
     document.querySelector(".profile-name-container").style.display = "none";
+    document.getElementById("linebreak").style.display = "none";
 
     newProfileField.style.display = "block";
     reuseProfileField.style.display = "block";
@@ -35,6 +36,7 @@ function updateLayout() {
 
   document.querySelector(".writingStyleRadio").style.display = "block";
   document.querySelector(".profile-name-container").style.display = "block";
+  document.getElementById("linebreak").style.display = "block";
 
   if (retrainBtn) retrainBtn.innerText = "Retrain >>";
 
@@ -239,8 +241,8 @@ if (homePageForm) {
     }
 
     // determine endpoint based on prompt checkbox is checked (analyze only or + generate)
-    const prompt = document.getElementById("prompt");
     let url_for;
+    let isGenerate = false;
 
     if (isRetrain || selectedRadio?.value === "new") {
       // Train new profile or retrain existing profile
@@ -249,7 +251,6 @@ if (homePageForm) {
       data.append("learning_rate", learningRate);
       data.append("epochs", epochs);
       url_for = `/api/profiles/${profileId}/train`;
-
     } else if (selectedRadio?.value === "reuse") {
       // Generate using existing profile
       const prompt = promptTextarea.value.trim();
@@ -262,6 +263,7 @@ if (homePageForm) {
       data.append("prompt", prompt);
       data.append("profile_id", profileId);
       url_for = "/api/generate";
+      isGenerate = true;
     }
 
     // send request
@@ -271,23 +273,100 @@ if (homePageForm) {
         body: data,
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
         throw new Error("Request failed");
       }
 
+      const result = await response.json();
+
       console.log("response: ", result["message"]);
 
-      alert(
-        "Your analysis has been requested.\nThis can take couple minutes to complete.",
-      );
+      // display modal
+      modal.style.display = "flex";
 
-      window.location.reload();
+      if (isGenerate) {
+        const genID = result.generated_id;
+        if (!genID) {
+          showRequestedMessage(isGenerate);
+          return;
+        }
+
+        statusCheck(isGenerate, genID);
+      } else {
+        // status update check for training
+        statusCheck(isGenerate, profileId);
+      }
     } catch (error) {
       alert(error.message);
       console.log(error);
     }
+  });
+}
+
+function statusCheck(isGenerate, id) {
+  const url_for = isGenerate
+    ? `/api/generate/${id}/status`
+    : `/api/profile/${id}/status`;
+  let check = 0;
+  const maxCheck = isGenerate ? 10 : 3;
+  const interval = setInterval(async () => {
+    check++;
+    try {
+      const res = await fetch(url_for, { method: "GET" });
+      if (!res.ok) {
+        clearInterval(interval);
+        showRequestedMessage(isGenerate);
+        return;
+      }
+      const data = await res.json();
+
+      if (data.status == "failed") {
+        modalText.innerText = "Your request has failed. Please try again.";
+        clearInterval(interval);
+        return;
+      } else if (isGenerate && data.status == "ready") {
+        modalText.innerText = "Generation complete.";
+        modalMessage.style.display = "block";
+        clearInterval(interval);
+        return;
+      }
+
+      if (check == 4) {
+        modalText = "Generating ... ";
+      }
+
+      if (check >= maxCheck) {
+        clearInterval(interval);
+        showRequestedMessage(isGenerate);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }, 3000);
+}
+
+const modalText = document.getElementById("modal-innerText");
+const modalMessage = document.getElementById("modal-message");
+function showRequestedMessage(isGenerate) {
+  const s = isGenerate ? "Text generation" : "Writing style analysis";
+  modalText.innerText = `${s} has been requested.\nThis can take couple minutes to complete.`;
+  modalMessage.style.display = "block";
+}
+
+// modal
+const modal = document.querySelector(".modal");
+const closeModalBtn = document.getElementById("modal-close");
+if (closeModalBtn) {
+  closeModalBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+    window.location.reload();
+  });
+}
+
+const modalLink = document.getElementById("modal-link");
+if (modalLink) {
+  modalLink.addEventListener("click", () => {
+    modal.style.display = "none";
   });
 }
 

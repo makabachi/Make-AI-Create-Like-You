@@ -211,8 +211,11 @@ def train(profile_id):
     # upload files
     files = request.files.getlist("sample")
 
+    BASE_DIR = Path(__file__).resolve().parent
+    UPLOAD_DIR = BASE_DIR / "uploads"
+
     job_id = uuid4().hex
-    job_dir = Path("uploads") / job_id
+    job_dir = UPLOAD_DIR / job_id
     job_dir.mkdir(parents=True, exist_ok=True)
 
     saved_files = []
@@ -349,6 +352,34 @@ def getGeneratedText(generated_id):
     except Exception as e:
         print(e)
         return jsonify({"error" : "Internal server error"}), 500
+
+@main.route("/api/profile/<int:profile_id>/status", methods=["GET"])
+@login_required
+def getTrainingStatus(profile_id):
+    try:
+        item = WritingProfile.get_status(current_user.id, profile_id)
+        if not item:
+            return jsonify({"error" : "status not found"}), 404
+
+        return jsonify({"status" : item}), 200
+    
+    except Exception as e:
+        return jsonify({"error" : str(e)}), 500
+
+
+@main.route("/api/generate/<int:generated_id>/status", methods=["GET"])
+@login_required
+def getGenerateStatus(generated_id):
+    try:
+        item = Generated.get_status(current_user.id, generated_id)
+        if not item:
+            return jsonify({"error" : "status not found"}), 404
+
+        return jsonify({"status" : item}), 200
+    
+    except Exception as e:
+        return jsonify({"error" : str(e)}), 500
+
 
 
 @main.route("/api/profile/delete", methods=["DELETE"])

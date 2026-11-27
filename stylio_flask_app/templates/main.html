@@ -36,7 +36,7 @@
             <a href="{{ url_for('main.login_page') }}" id="loginLink">Login</a>
             {% endif %}
           </li>
-          <li><a href="{{ url_for('main.home') }}">Analysis</a></li>
+          <li><a href="{{ url_for('main.home') }}">Generator</a></li>
 
           {% if current_user.is_authenticated %}
           <li><a href="{{ url_for('main.profile_page') }}">Profile</a></li>
@@ -52,7 +52,7 @@
             <p class="subtitle">Make AI <br />Create Like You</p>
             {% if not current_user.is_authenticated %}
             <div class="btnContainer">
-              <p style="color: #326080; font-weight: bold">
+              <p style="color: #326080; font-weight: bold; padding-bottom: 8px">
                 Ready to get started?
               </p>
               <a
@@ -85,7 +85,10 @@
               <p class="instruction-step">1. Create your writing profile</p>
               <p class="instructions-sub">
                 Upload text files / documents, or copy & paste your sample
-                writings
+                writings <br />
+                <span style="font-size: 0.9rem"
+                  >&ast; Your samples are deleted after training
+                </span>
               </p>
             </div>
             <div>

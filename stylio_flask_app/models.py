@@ -64,6 +64,11 @@ class WritingProfile:
 
         return [WritingProfile(profile_id=p[0], user_id=p[1], name=p[2], job_id=None, adapter_path=None, base_model=None, status=p[3], created_at=p[4],) for p in profiles]
 
+    def get_status(uid, profileID):
+        with get_db() as conn:
+            status = conn.execute("SELECT status FROM writing_profiles WHERE user_id = ? AND profile_id = ?", (uid, profileID, )).fetchone()
+
+        return status[0] if status else None
 
 class Generated:
     def __init__(self, generation_id, user_id, profile_id, prompt, generated_path, status, created_at, evaluation_result):
@@ -91,13 +96,19 @@ class Generated:
 
         return Generated(row['generation_id'], row['user_id'], row['profile_id'], row['prompt'], row['generated'], row['status'], row['created_at'], row['evaluation_result'])
         
-
     def get_generatedText(self):
         if self.generated_path is None:
             return None
         
         with open(self.generated_path, 'r', encoding="utf-8") as f:
-                return f.read()
+            return f.read()
+
+    def get_status(uid, genID):
+        with get_db() as conn:
+            status = conn.execute("SELECT status FROM generated WHERE user_id = ? AND generation_id = ?", (uid, genID, )).fetchone()
+
+        return status[0] if status else None
+        
 
 
 
