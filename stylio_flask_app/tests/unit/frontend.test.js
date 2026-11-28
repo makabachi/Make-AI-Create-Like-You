@@ -25,6 +25,7 @@ function setupAnalysisPage() {
         <input type="radio" name="writingStyleRadio" value="new" id="radio-newProfile" checked>
         <input type="radio" name="writingStyleRadio" value="reuse" id="radio-reuseProfile">
       </div>
+      <div id="linebreak"></div>
       <div class="profile-name-container"><input id="profileName" value="Academic"></div>
       <div id="retrainModeSubtitle"></div>
       <button type="button" id="retrainBtn">Retrain &gt;&gt;</button>
