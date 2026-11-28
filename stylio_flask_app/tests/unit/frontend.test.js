@@ -1,12 +1,25 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import fs from "node:fs";
+import path from "node:path";
 
-const source = (relativePath) =>
-  readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+const htmlSource = fs.readFileSync(
+    path.resolve("templates/index.html"),
+    "utf-8"
+);
 
-const appSource = source('../../static/js/app.js');
-const authSource = source('../../static/js/auth.js');
-const profileSource = source('../../static/js/profile_page.js');
+
+const appSource = fs.readFileSync(
+    path.resolve("static/js/app.js"),
+    "utf-8"
+);
+const authSource = fs.readFileSync(
+    path.resolve("static/js/auth.js"),
+    "utf-8"
+);
+const profileSource = fs.readFileSync(
+    path.resolve("static/js/profile_page.js"),
+    "utf-8"
+);
 
 function loadApp() {
   return new Function(`${appSource}\nreturn { createWritingProfile, updateLayout };`)();
@@ -19,33 +32,20 @@ function loadProfilePage() {
 }
 
 function setupAnalysisPage() {
-  document.body.innerHTML = `
-    <form id="homePageForm">
-      <div class="writingStyleRadio">
-        <input type="radio" name="writingStyleRadio" value="new" id="radio-newProfile" checked>
-        <input type="radio" name="writingStyleRadio" value="reuse" id="radio-reuseProfile">
-      </div>
-      <div id="linebreak"></div>
-      <div class="profile-name-container"><input id="profileName" value="Academic"></div>
-      <div id="retrainModeSubtitle"></div>
-      <button type="button" id="retrainBtn">Retrain &gt;&gt;</button>
-      <div id="newProfile">
-        <input id="uploadFiles" type="file" multiple>
-        <div id="fileListContainer"><div id="filesList"></div></div>
-        <button type="button" id="removeFilesBtn">Remove all files</button>
-        <div id="textboxes"><div class="textarea-innerContainer">
-          <textarea id="sampleData1" name="sampleData1"></textarea>
-        </div></div>
-        <button type="button" id="textarea_plusBtn">+</button>
-        <select id="learningRate"><option value="0.0001" selected>Default</option></select>
-        <input id="epochs" type="number" value="7">
-      </div>
-      <div id="reuseProfile">
-        <input type="radio" name="reuseProfile-item" value="42" checked>
-      </div>
-      <div class="prompt-container"><textarea id="prompt"></textarea></div>
-      <button type="submit" id="submitBtn">Submit</button>
-    </form>`;
+    document.body.innerHTML = htmlSource;
+
+    // Set default test data
+    document.querySelector("#profileName").value = "Academic";
+    document.querySelector("#learningRate").value = "0.0001";
+    document.querySelector("#epochs").value = "7";
+
+    // Simulate a saved writing profile
+    document.querySelector("#reuseProfile").innerHTML = `
+        <input type="radio"
+               name="reuseProfile-item"
+               value="42"
+               checked>
+    `;
 }
 
 const response = (payload, ok = true) => ({
