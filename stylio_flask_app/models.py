@@ -290,7 +290,7 @@ class Evaluator:
                 UPDATE writing_profiles
                 SET evaluation = ?
                 WHERE profile_id = ?
-            """, (str(filepath), profile_id))
+            """, (f"gmm_{profile_id}", profile_id))
 
             conn.commit()
 

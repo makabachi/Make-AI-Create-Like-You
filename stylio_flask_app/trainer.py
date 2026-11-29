@@ -43,7 +43,7 @@ def train_model(training_samples, job_id, learning_rate, epochs, previous_adapte
 
     # model configuration
     MODEL_NAME = modelName
-    OUTPUT_DIR = f"./model/{job_id}"
+    OUTPUT_DIR = f"./trained_adapters/{job_id}"
 
     supports_bf16 = torch.cuda.is_bf16_supported()
 

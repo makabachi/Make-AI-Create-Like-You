@@ -396,20 +396,28 @@ def deleteWritingProfile():
         query = f"DELETE FROM writing_profiles WHERE profile_id IN ({placeholder})"
 
         with get_db() as conn:
-            rows = conn.execute("SELECT job_id FROM writing_profiles WHERE profile_id IN ({})".format(placeholder), deleteIDs).fetchall()
+            rows = conn.execute("SELECT job_id, evaluation FROM writing_profiles WHERE profile_id IN ({})".format(placeholder), deleteIDs).fetchall()
 
-            main_id = [row[0] for row in rows if row[0] is not None]
-
-            for job_id in main_id:
+            for job_id, evaluation in rows:
                 job_dir = BASE_DIR / "trained_adapters" / str(job_id)
+                evaluation_dir = BASE_DIR / "evaluation_results" / str(evaluation)
 
                 if job_dir.exists():
-                    shutil.rmtree(job_dir, ignore_errors=True)
-
+                    shutil.rmtree(job_dir)
+                
                     print(
-                        f"[QUEUE] Deleted uploads for {job_id}",
+                        f"[QUEUE] Deleted model for {job_id} \n",
                         flush=True
                     )
+
+                if evaluation_dir.exists():
+                    evaluation_dir.unlink()
+                    
+                    print(
+                        f"[QUEUE] Deleted evaluation {evaluation}",
+                        flush=True
+                    )
+                    
 
             conn.execute(query, deleteIDs)
 
