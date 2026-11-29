@@ -210,7 +210,7 @@ def run_queue(db_path, stop_event=None):
             WHERE status = 'training'
         """)
 
-        failed = conn.execute("SELECT profile_id FROM writing_profiles WHERE status = 'failed'").fetchall()
+        failed = conn.execute("SELECT job_id FROM writing_profiles WHERE status = 'failed'").fetchall()
 
         main_id = [row[0] for row in failed]
 
@@ -220,14 +220,7 @@ def run_queue(db_path, stop_event=None):
             WHERE status = 'processing'
         """)
 
-        failed = conn.execute("SELECT generation_id FROM generated WHERE status = 'failed'").fetchall()
-
-        
-        main_id += [row[0] for row in failed]
-
-    # remove duplicate id
-    main_id = list(set(main_id))
-
+    # remove uploaded files for failed tasks
     for job_id in main_id:
         job_dir = BASE_DIR / "uploads" / str(job_id)
 

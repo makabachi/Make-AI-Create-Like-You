@@ -6,8 +6,10 @@ from db import get_db
 from pathlib import Path
 from uuid import uuid4
 from models import User, WritingProfile, Generated
+import shutil
 
 main = Blueprint("main", __name__)
+BASE_DIR = Path(__file__).resolve().parent
 
 # Serve HTML pages
 @main.route("/")
@@ -211,7 +213,6 @@ def train(profile_id):
     # upload files
     files = request.files.getlist("sample")
 
-    BASE_DIR = Path(__file__).resolve().parent
     UPLOAD_DIR = BASE_DIR / "uploads"
 
     job_id = uuid4().hex
@@ -395,7 +396,23 @@ def deleteWritingProfile():
         query = f"DELETE FROM writing_profiles WHERE profile_id IN ({placeholder})"
 
         with get_db() as conn:
+            rows = conn.execute("SELECT job_id FROM writing_profiles WHERE profile_id IN ({})".format(placeholder), deleteIDs).fetchall()
+
+            main_id = [row[0] for row in rows if row[0] is not None]
+
+            for job_id in main_id:
+                job_dir = BASE_DIR / "trained_adapters" / str(job_id)
+
+                if job_dir.exists():
+                    shutil.rmtree(job_dir, ignore_errors=True)
+
+                    print(
+                        f"[QUEUE] Deleted uploads for {job_id}",
+                        flush=True
+                    )
+
             conn.execute(query, deleteIDs)
+
         return jsonify({"message" : "Delete successful"}), 200
     
     except Exception as e:
