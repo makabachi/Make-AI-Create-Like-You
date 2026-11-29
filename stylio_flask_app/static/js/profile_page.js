@@ -83,26 +83,34 @@ function openTab(target) {
     tab.classList.remove("active");
   });
 
+  buttons.forEach((btn) => {
+    btn.style.fontWeight = "normal";
+  });
+
   target.classList.add("active");
 }
 
 const profTabBtn = document.getElementById("profTab-btn");
 const histTabBtn = document.getElementById("histTab-btn");
 const accTabBtn = document.getElementById("accTab-btn");
+buttons = [profTabBtn, histTabBtn, accTabBtn];
 
 if (profTabBtn) {
   profTabBtn.addEventListener("click", () => {
     openTab(profileTab);
+    profTabBtn.style.fontWeight = "bold";
   });
 }
 if (histTabBtn) {
   histTabBtn.addEventListener("click", () => {
     openTab(historyTab);
+    histTabBtn.style.fontWeight = "bold";
   });
 }
 if (accTabBtn) {
   accTabBtn.addEventListener("click", () => {
     openTab(accountTab);
+    accTabBtn.style.fontWeight = "bold";
   });
 }
 
@@ -165,6 +173,80 @@ if (historyLinks) {
   });
 }
 
+// delete history
+const histEditBtn = document.getElementById("history-editBtn");
+const histCheckboxes = document.querySelectorAll(".histCheckbox");
+const histDeleteBtn = document.getElementById("history-deleteBtn");
+let isHistEdit = false;
+if (histEditBtn) {
+  histEditBtn.addEventListener("click", () => {
+    isHistEdit = !isHistEdit;
+
+    histCheckboxes.forEach((element) => {
+      isHistEdit
+        ? (element.style.display = "block")
+        : ((element.style.display = "none"), (element.checked = false));
+    });
+    isHistEdit
+      ? (histEditBtn.innerText = "Discard Changes")
+      : (histEditBtn.innerText = "Edit");
+
+    isHistEdit
+      ? (histDeleteBtn.style.display = "block")
+      : (histDeleteBtn.style.display = "none");
+
+    histDeleteBtn.disabled = true;
+    histDeleteBtn.style.opacity = 0.2;
+  });
+}
+
+if (histCheckboxes) {
+  histCheckboxes.forEach((box) => {
+    box.addEventListener("change", () => {
+      const checked = document.querySelector(".histCheckbox:checked");
+      if (checked) {
+        histDeleteBtn.disabled = false;
+        histDeleteBtn.style.opacity = 1;
+      } else {
+        histDeleteBtn.disabled = true;
+        histDeleteBtn.style.opacity = 0.2;
+      }
+    });
+  });
+}
+
+if (histDeleteBtn) {
+  histDeleteBtn.addEventListener("click", async () => {
+    let checkedIDs = [];
+    histCheckboxes.forEach((element) => {
+      if (element.checked) {
+        checkedIDs.push(parseInt(element.value));
+      }
+    });
+    if (confirm("Are you sure you want to delete?")) {
+      try {
+        const response = await fetch("/api/history/delete", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ids: checkedIDs }),
+        });
+        if (!response.ok) {
+          alert("Failed to delete selected history");
+          return;
+        }
+
+        const data = await response.json();
+        alert(data.message);
+        window.location.reload();
+      } catch (error) {
+        alert("error: ", error);
+        console.log(error);
+      }
+    }
+  });
+}
+
+// generated text tab
 const copyIcon = document.getElementById("copyIcon");
 const checkIcon = document.getElementById("checkIcon");
 if (copyIcon) {

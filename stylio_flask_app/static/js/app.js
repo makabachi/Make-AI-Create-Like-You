@@ -196,17 +196,16 @@ if (homePageForm) {
       if (reuse) {
         profileId = reuse;
       } else {
-        alert("Select a profile to retrain");
+        alert("Select a profile from the box");
         return;
       }
     } else if (selectedRadio?.value === "new") {
       // new writing profile
       const profileName = document.getElementById("profileName").value.trim();
-      if (!profileName) {
+      if (!profileName || profileName.length == 0) {
         alert("Please enter a writing style name.");
         return;
       }
-      profileId = await createWritingProfile(profileName);
     } else {
       alert("Please select or create a writing profile");
       return;
@@ -244,7 +243,11 @@ if (homePageForm) {
     let url_for;
     let isGenerate = false;
 
-    if (isRetrain || selectedRadio?.value === "new") {
+    if (selectedRadio?.value === "new") {
+      profileId = await createWritingProfile(profileName);
+    }
+
+    if ((isRetrain || selectedRadio?.value === "new") && profileId != null) {
       // Train new profile or retrain existing profile
       const learningRate = document.getElementById("learningRate").value;
       const epochs = document.getElementById("epochs").value;
@@ -308,7 +311,7 @@ function statusCheck(isGenerate, id) {
     ? `/api/generate/${id}/status`
     : `/api/profile/${id}/status`;
   let check = 0;
-  const maxCheck = isGenerate ? 10 : 3;
+  const maxCheck = 4;
   const interval = setInterval(async () => {
     check++;
     try {
@@ -329,10 +332,6 @@ function statusCheck(isGenerate, id) {
         modalMessage.style.display = "block";
         clearInterval(interval);
         return;
-      }
-
-      if (check == 4) {
-        modalText = "Generating ... ";
       }
 
       if (check >= maxCheck) {

@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import Blueprint, request, jsonify, render_template, current_app
 from flask_login import UserMixin, login_required, logout_user, login_user, current_user
@@ -451,6 +452,38 @@ def deleteWritingProfile():
                         f"Deleted evaluation {evaluation}",
                         flush=True
                     )
+                    
+
+            conn.execute(query, deleteIDs)
+
+        return jsonify({"message" : "Delete successful"}), 200
+    
+    except Exception as e:
+        print(e)
+        return jsonify({"error" : "Internal server error"}), 500
+
+
+@main.route("/api/history/delete", methods=["DELETE"])
+@login_required
+def deleteHistory():
+    try: 
+        data = request.get_json()
+        deleteIDs = data.get('ids', [])
+        if not deleteIDs:
+            return jsonify({"error": "No IDs provided for deletion"}), 400
+        
+        placeholder = ','.join(['?'] * len(deleteIDs))
+        query = f"DELETE FROM generated WHERE generation_id IN ({placeholder})"
+
+        with get_db() as conn:
+            rows = conn.execute("SELECT generated FROM generated WHERE generation_id IN ({})".format(placeholder), deleteIDs).fetchall()
+
+            for generated in rows:
+                if generated['generated']:
+                    try:
+                        os.remove(generated['generated'])
+                    except OSError as e:
+                        print("Error: ", e.strerror)
                     
 
             conn.execute(query, deleteIDs)

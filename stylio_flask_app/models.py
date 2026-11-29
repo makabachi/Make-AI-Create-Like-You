@@ -48,7 +48,6 @@ class User(UserMixin):
 class WritingProfile:
     def __init__(self, profile_id, user_id, name, job_id, adapter_path, base_model, status, created_at):
         self.profile_id = profile_id
-        self.id = profile_id
         self.user_id = user_id
         self.name = name
         self.job_id = job_id
@@ -73,10 +72,8 @@ class WritingProfile:
 class Generated:
     def __init__(self, generation_id, user_id, profile_id, prompt, generated_path, status, created_at, evaluation_result):
         self.generation_id = generation_id
+        self.user_id = user_id        
         self.profile_id = profile_id
-        self.id = generation_id
-        self.user_id = user_id
-        self.writingProfile_id = profile_id
         self.prompt = prompt
         self.generated_path = generated_path
         self.status = status

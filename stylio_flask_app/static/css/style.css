@@ -13,7 +13,7 @@
   padding: 0.8rem 2rem;
   display: flex;
   align-items: center;
-  background-color: #326080;
+  background-color: #2f3e65;
   color: #f8fafc;
 }
 
@@ -52,8 +52,8 @@ main {
 
 .btn {
   padding: 0.5rem 1.2rem;
-  color: #e9eef4;
-  background-color: #5c7e8f;
+  color: white;
+  background-color: #d9a441;
   border-radius: 8px;
   text-decoration: none;
   font-size: 0.8rem;
@@ -63,7 +63,7 @@ main {
 
 .btn:hover {
   color: white;
-  background-color: #38505c;
+  background-color: #d19c38;
 }
 
 .form-title {
@@ -236,9 +236,17 @@ input[type="checkbox"] {
 }
 
 .retrainBtn {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   margin-left: auto;
   width: fit-content;
+  border-color: #d19c38;
+  border-width: 1px;
+  color: #bf8e33;
+}
+
+.retrainBtn:hover:enabled {
+  background-color: #d19c38;
+  color: white;
 }
 
 #retrainModeSubtitle {
@@ -301,7 +309,7 @@ input[type="checkbox"] {
 
 /* footer */
 .footer {
-  background-color: #326080;
+  background-color: #2f3e65;
   color: #f8fafc;
   width: 100%;
   margin-top: 5%;

@@ -19,7 +19,7 @@ if torch.cuda.is_available():
 
 elif torch.backends.mps.is_available():
     device = "mps"
-    modelName = "Qwen/Qwen2.5-0.5B-Instruct"
+    modelName = "mistralai/Mistral-7B-Instruct-v0.2"
 
 else:
     device = "cpu"

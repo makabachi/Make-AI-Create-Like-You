@@ -5,7 +5,7 @@
   scrollbar-width: none;
 }
 body {
-  background-color: #f8fafc;
+  background-color: #f7f5f0;
   overflow-y: auto;
   overflow-x: hidden;
   height: auto;
@@ -23,10 +23,10 @@ main {
 }
 .subtitleOuterContainer {
   width: 100%;
-  background: #326080;
+  background: #2f3e65;
   background: linear-gradient(
     180deg,
-    rgba(50, 96, 128, 1) 0%,
+    rgba(47, 62, 101, 1) 0%,
     rgba(248, 250, 252, 1) 100%
   );
 
@@ -91,7 +91,7 @@ main {
   font-family: "Anton", sans-serif;
   font-weight: lighter;
   font-size: 1.5rem;
-  color: #326080;
+  color: #2f3e65;
 }
 .instruction {
   margin: 30px 40px;
@@ -102,7 +102,7 @@ main {
 
 .instructions-sub {
   padding: 12px 0px 12px 15px;
-  border-left: solid lightgrey 1px;
+  border-left: solid #d9a441 1px;
   margin: 3px 0px 3px 4px;
 }
 

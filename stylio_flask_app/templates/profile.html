@@ -11,7 +11,7 @@
 
   <!-- tab -->
   <div class="tab">
-    <button id="profTab-btn">Writing Profiles</button>
+    <button id="profTab-btn" style="font-weight: bold">Writing Profiles</button>
     <button id="histTab-btn">History</button>
     <button id="accTab-btn">Account Info</button>
   </div>
@@ -30,7 +30,7 @@
             <label class="profileListLabel">
               <input
                 type="checkbox"
-                value="{{ profile.id }}"
+                value="{{ profile.profile_id }}"
                 name="profileCheckbox"
                 class="profileCheckbox"
               />
@@ -72,18 +72,39 @@
           </li>
           {% for item in generated %}
           <li class="history-item">
+            <input
+              type="checkbox"
+              value="{{ item.generation_id }}"
+              name="histCheckbox"
+              class="histCheckbox"
+            />
             {% if item.status == "ready" %}
-            <a href="" class="history-link" id="{{item.id}}">
+            <a
+              href=""
+              class="history-link history-prompt"
+              id="{{item.generation_id}}"
+            >
               {{ item.prompt }}
             </a>
             {% else %}
-            <div class="history-disabledlink">{{ item.prompt }}</div>
+            <div class="history-disabledlink history-prompt">
+              {{ item.prompt }}
+            </div>
             {% endif %}
             <span class="history-date">{{ item.created_at }}</span>
             <span class="list-status">{{item.status}}</span>
           </li>
           {% endfor %}
         </ul>
+      </div>
+
+      <div class="btnContainer historyBtnContainer">
+        <button class="transparentBtn editBtn" id="history-editBtn">
+          Edit
+        </button>
+        <button type="button" class="transparentBtn" id="history-deleteBtn">
+          Delete
+        </button>
       </div>
 
       {% else %}
