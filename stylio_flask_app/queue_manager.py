@@ -200,6 +200,8 @@ def run_queue(db_path, stop_event=None):
     if stop_event is None:
         stop_event = threading.Event()
 
+        main_id = []
+
     # Mark interrupted tasks as failed
     with sqlite3.connect(db_path, timeout=30) as conn:
         conn.execute("""
@@ -208,11 +210,34 @@ def run_queue(db_path, stop_event=None):
             WHERE status = 'training'
         """)
 
+        failed = conn.execute("SELECT profile_id FROM writing_profiles WHERE status = 'failed'").fetchall()
+
+        main_id = [row[0] for row in failed]
+
         conn.execute("""
             UPDATE generated
             SET status = 'failed'
             WHERE status = 'processing'
         """)
+
+        failed = conn.execute("SELECT generation_id FROM generated WHERE status = 'failed'").fetchall()
+
+        
+        main_id += [row[0] for row in failed]
+
+    # remove duplicate id
+    main_id = list(set(main_id))
+
+    for job_id in main_id:
+        job_dir = BASE_DIR / "uploads" / str(job_id)
+
+        if job_dir.exists():
+            shutil.rmtree(job_dir, ignore_errors=True)
+
+            print(
+                f"[QUEUE] Deleted uploads for {job_id}",
+                flush=True
+            )
 
     print("[QUEUE] GPU started", flush=True)
     print(f"[QUEUE] Database: {db_path}", flush=True)
