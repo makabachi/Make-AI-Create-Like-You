@@ -158,6 +158,40 @@ def delete_account():
             return jsonify({"error": "Unauthorized"}), 401
 
         with get_db() as conn:
+            profile = conn.execute("SELECT job_id, evaluation FROM writing_profiles WHERE user_id = ?", (user.id,)).fetchall()
+
+            for job_id, evaluation in profile:
+                job_dir = BASE_DIR / "trained_adapters" / str(job_id)
+                evaluation_dir = BASE_DIR / "evaluation_results" / str(evaluation)
+
+                if job_dir.exists():
+                    shutil.rmtree(job_dir)
+                
+                    print(
+                        f"Deleted model for {job_id}",
+                        flush=True
+                    )
+
+                if evaluation_dir.exists():
+                    evaluation_dir.unlink()
+                    
+                    print(
+                        f"Deleted evaluation {evaluation}",
+                        flush=True
+                    )
+
+            generated = conn.execute("SELECT generation_id FROM generated WHERE user_id = ?", (user.id,)).fetchall()
+
+            for generation_id, evaluation in generated:
+                text_dir = BASE_DIR / "trained_adapters" / str(generation_id)
+
+                if text_dir.exists():
+                    text_dir.unlink()
+                
+                    print(
+                        f"Deleted text {generation_id}",
+                        flush=True
+                    )
             
             conn.execute("DELETE FROM writing_profiles WHERE user_id = ?", (user.id,))
             conn.execute("DELETE FROM generated WHERE user_id = ?", (user.id,))
@@ -406,7 +440,7 @@ def deleteWritingProfile():
                     shutil.rmtree(job_dir)
                 
                     print(
-                        f"[QUEUE] Deleted model for {job_id} \n",
+                        f"Deleted model for {job_id}",
                         flush=True
                     )
 
@@ -414,7 +448,7 @@ def deleteWritingProfile():
                     evaluation_dir.unlink()
                     
                     print(
-                        f"[QUEUE] Deleted evaluation {evaluation}",
+                        f"Deleted evaluation {evaluation}",
                         flush=True
                     )
                     
