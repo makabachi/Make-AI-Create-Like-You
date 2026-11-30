@@ -251,7 +251,7 @@ if (homePageForm) {
     let url_for;
     let isGenerate = false;
 
-    if (selectedRadio?.value === "new") {
+    if (selectedRadio?.value === "new" && !isRetrain) {
       profileId = await createWritingProfile(profileName);
     }
 
