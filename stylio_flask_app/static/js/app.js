@@ -185,6 +185,7 @@ if (homePageForm) {
 
     let data = new FormData();
     let profileId = null;
+    let profileName = "";
 
     const isRetrain = homePageForm.dataset.mode === "retrain";
 
@@ -201,7 +202,7 @@ if (homePageForm) {
       }
     } else if (selectedRadio?.value === "new") {
       // new writing profile
-      const profileName = document.getElementById("profileName").value.trim();
+      profileName = document.getElementById("profileName").value.trim();
       if (!profileName || profileName.length == 0) {
         alert("Please enter a writing style name.");
         return;
