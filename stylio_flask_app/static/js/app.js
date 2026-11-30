@@ -223,7 +223,14 @@ if (homePageForm) {
       textareas.forEach((sample) => {
         if (sample.value.trim() !== "") {
           isempty = false;
-          data.append("sample", sample.value.trim());
+
+          const textFile = new File(
+            [sample.value.trim()],
+            `${sample.id}.txt`,
+            { type: "text/plain" }
+          );
+
+          data.append("sample", textFile);
         }
       });
 
