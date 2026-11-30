@@ -114,7 +114,7 @@ if (accTabBtn) {
   });
 }
 
-// history tab
+// generated text tab
 const historyLinks = document.querySelectorAll(".history-link");
 if (historyLinks) {
   historyLinks.forEach((element) => {
@@ -154,6 +154,13 @@ if (historyLinks) {
                 ? "Low Style Match"
                 : "Matches Writing Style";
               eval_container.style.display = "block";
+            }
+
+            if (data.profile_name) {
+              document.getElementById("profile-name").innerText =
+                data.profile_name;
+              document.getElementById("profileName-container").style.display =
+                "block";
             }
           }
         } else {

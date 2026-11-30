@@ -69,6 +69,12 @@ class WritingProfile:
 
         return status[0] if status else None
 
+    def get_profileName(uid, profileID):
+        with get_db() as conn:
+            profileName = conn.execute("SELECT name FROM writing_profiles WHERE user_id = ? AND profile_id = ?", (uid, profileID, )).fetchone()
+
+        return profileName[0] if profileName else None
+
 class Generated:
     def __init__(self, generation_id, user_id, profile_id, prompt, generated_path, status, created_at, evaluation_result):
         self.generation_id = generation_id

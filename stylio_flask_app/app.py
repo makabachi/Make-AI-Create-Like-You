@@ -374,11 +374,16 @@ def getGeneratedText(generated_id):
             return jsonify({"error" : "Generated text not found"}), 404
 
         text = item.get_generatedText()
-        
-        if item.prompt and text and item.evaluation_result:
-            return jsonify({"prompt":item.prompt,"text" : text, "evaluation_result": item.evaluation_result}), 200
-        elif item.prompt:
-            return jsonify({"prompt":item.prompt,"text" : "No data generated"}), 200
+
+        if item.profile_id:
+            profileName = WritingProfile.get_profileName(current_user.id, item.profile_id)
+
+        if item.prompt and text and item.evaluation_result and profileName:
+            return jsonify({"prompt":item.prompt,"text" : text, "evaluation_result": item.evaluation_result, "profile_name": profileName}), 200
+        elif item.prompt and profileName:
+            return jsonify({"prompt":item.prompt,"text" : "No data generated", "profile_name": profileName}), 200
+        elif profileName:
+            return jsonify({"text" : "No data generated", "profile_name": profileName}), 200
         else:
             return jsonify({"text" : "No data generated"}), 200
 
