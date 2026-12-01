@@ -441,6 +441,7 @@ def deleteWritingProfile():
             for job_id, evaluation in rows:
                 job_dir = BASE_DIR / "trained_adapters" / str(job_id)
                 evaluation_dir = BASE_DIR / "evaluation_results" / str(evaluation)
+                upload_dir = BASE_DIR / "uploads" / str(job_id)
 
                 if job_dir.exists():
                     shutil.rmtree(job_dir)
@@ -455,6 +456,14 @@ def deleteWritingProfile():
                     
                     print(
                         f"Deleted evaluation {evaluation}",
+                        flush=True
+                    )
+
+                if upload_dir.exists():
+                    shutil.rmtree(upload_dir)
+                    
+                    print(
+                        f"Deleted uploads for {job_id}",
                         flush=True
                     )
                     
