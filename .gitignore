@@ -5,11 +5,6 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# Trained model / checkpoints
-model/
-model2/
-checkpoint-*/
-
 # Optional caches
 .cache/
 
@@ -35,3 +30,4 @@ generation_logs/
 queue_logs/
 evaluation_results/
 node_modules/
+database.db
