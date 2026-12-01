@@ -124,7 +124,7 @@ def test_Training_Request_Queues(logged_in_client):
                 (profile_id,),
             ).fetchone()
     assert row["status"] == "queued"
-    assert row["learning_rate"] == pytest.approx(0.0001)
+    assert row["learning_rate"] == 0.0001
     assert row["epochs"] == 7
     assert row["job_id"] != None
 
