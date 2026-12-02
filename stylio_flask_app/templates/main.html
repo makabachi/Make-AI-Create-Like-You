@@ -36,9 +36,10 @@
             <a href="{{ url_for('main.login_page') }}" id="loginLink">Login</a>
             {% endif %}
           </li>
-          <li><a href="{{ url_for('main.home') }}">Generator</a></li>
 
           {% if current_user.is_authenticated %}
+          <li><a href="{{ url_for('main.home') }}">Generator</a></li>
+
           <li><a href="{{ url_for('main.profile_page') }}">Profile</a></li>
           {% endif %}
         </div>
