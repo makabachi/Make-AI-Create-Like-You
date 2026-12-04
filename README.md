@@ -1,6 +1,6 @@
 ## Project Overview
 
-Stylio is a web-based application designed to generate personalized written content based on the user’s writing style. The website receives text or documents as inputs, analyzes user specific writing style, and outputs AI generated content.
+**Stylio** is a web-based application designed to generate personalized written content based on the user’s writing style. The website receives text or documents as inputs, analyzes user specific writing style, and outputs AI generated content.
 
 ## References
 
