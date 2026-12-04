@@ -1,8 +1,8 @@
 import json
 import sqlite3
 
-from flask import jsonify
 from flask_login import UserMixin
+from sklearn.model_selection import train_test_split
 from db import get_db
 from datetime import date
 import nltk
@@ -237,20 +237,24 @@ class Evaluator:
         if feature_df is None or len(feature_df) < 2:
             raise ValueError("Insufficient data.")
 
-        X_scaled = self.scaler.fit_transform(feature_df)
+        # split training set into training and validate
+        train, validate = train_test_split(feature_df, test_size=0.2, random_state=42, shuffle=True)
 
-        self.pca = PCA(n_components=2)
+        X_train_scaled = self.scaler.fit_transform(train)
+        X_validate_scaled = self.scaler.fit_transform(validate)
 
-        X = self.pca.fit_transform(X_scaled) # with PCA 
-        # X = self.X_scaled  # without PCA
+        self.pca = PCA(n_components=0.95)
+
+        X_train = self.pca.fit_transform(X_train_scaled) # with PCA 
+        X_validate = self.pca.transform(X_validate_scaled)
 
         # determine n_components
         bic = np.inf # smaller bic the better
-        if (len(X) >= 2):
-            for c in range(2, len(X) + 1):
+        if (len(X_train) >= 2):
+            for c in range(2, len(X_train) + 1):
                 gmm = GaussianMixture(n_components=c, covariance_type=covariance_type, random_state=self.random_state, reg_covar=1e-5)
-                gmm.fit(X)
-                bic_temp = gmm.bic(X)
+                gmm.fit(X_train)
+                bic_temp = gmm.bic(X_train)
                 if bic > bic_temp:
                     bic = bic_temp
                     self.n_components = c
@@ -260,10 +264,11 @@ class Evaluator:
 
         
         gmm = GaussianMixture(n_components=self.n_components, covariance_type=covariance_type, random_state=self.random_state, reg_covar=1e-5)
-        gmm.fit(X)
+        gmm.fit(X_train)
 
-        scores = gmm.score_samples(X)
-        threshold = np.percentile(scores, 5)
+        # determine the threshold using validate set
+        score = gmm.score_samples(X_validate)
+        threshold = np.percentile(score, 5)
 
         # fit for cosine similarity
         mmScaler = self.minMaxScaler.fit(feature_df)
@@ -308,7 +313,6 @@ class Evaluator:
             conn.close()
 
         return filepath
-
         
 
 
@@ -397,13 +401,6 @@ class Evaluator:
 
         return features 
 
-
-    # def avg_words_per_paragraph(str):
-    #     paragraphs = [p.strip() for p in str.split('\n')]
-    #     if not paragraphs: return
-    #     wordCount = [len(p.split()) for p in paragraphs]
-    #     return sum(wordCount) / len(paragraphs)
-
     def sentiment_score(self,text):
         split = nltk.sent_tokenize(text)
         result = self.sentiment_classifier(split)
@@ -417,25 +414,24 @@ class Evaluator:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Missing or empty input")
 
-        wordCount = len(text.split())
-        charCount = len(text)
         sentenceCount = len(nltk.sent_tokenize(text))
+        words = [w.lower() for w in nltk.word_tokenize(text) if w.isalpha()]
+        wordCount = len(words)
 
         features = {
-            "avg_word_length" : charCount/wordCount,
+            "avg_word_length" : np.mean([len(w) for w in words]),
             "avg_sentence_length" : wordCount/sentenceCount,
-            # "avg_words_per_paragraph" : self.avg_words_per_paragraph(text),
             "stddev_sentence_length" : self.stddev_sentence_length(text),
             "type_token_ratio" : self.type_token_ratio(text),
             "stop_words_ratio" : self.stop_words_ratio(text),
             "function_words_ratio" : self.function_words_ratio(text),
             "avg_postags_per_sentence" : self.avg_pos(text),
-            "questionmark_count" : text.count("?"),
-            "exclamationmark_count" : text.count("!"),
-            "comma_count" : text.count(","),
-            "semicolon_count" : text.count(";"),
-            "colon_count" : text.count(":"),
-            "emdash_count" : text.count("—"),
+            "questionmark_ratio" : text.count("?") / wordCount * 1000,
+            "exclamationmark_ratio" : text.count("!") / wordCount * 1000,
+            "comma_ratio" : text.count(",") / wordCount * 1000,
+            "semicolon_ratio" : text.count(";") / wordCount * 1000,
+            "colon_ratio" : text.count(":") / wordCount * 1000,
+            "emdash_ratio" : text.count("—") / wordCount * 1000,
             "sentiment_score" : self.sentiment_score(text),
             "flesch_reading_ease" : textstat.flesch_reading_ease(text),
         }
